@@ -1,6 +1,6 @@
-[gd_scene load_steps=98 format=3]
+[gd_scene format=3 uid="uid://brpya5veewmnm"]
 
-[ext_resource type="Script" path="res://scripts/town/town.gd" id="1_town_script"]
+[ext_resource type="Script" uid="uid://irsu4c4b74it" path="res://scripts/town/town.gd" id="1_town_script"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="3_ui_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_dialog.tscn" id="4_shop_scene"]
@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/stylized_tree.tscn" id="15_tree_scene"]
 [ext_resource type="PackedScene" path="res://scenes/props/magic_portal.tscn" id="16_portal_scene"]
 [ext_resource type="PackedScene" path="res://scenes/props/save_altar.tscn" id="17_altar_scene"]
-[ext_resource type="Script" path="res://scripts/levels/open_world_terrain.gd" id="18_open_world"]
+[ext_resource type="Script" uid="uid://d1rdp8lbeip1w" path="res://scripts/levels/open_world_terrain.gd" id="18_open_world"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_town"]
 sky_top_color = Color(0.32, 0.54, 0.86, 1)
@@ -45,115 +45,21 @@ tonemap_white = 1.05
 glow_enabled = true
 glow_intensity = 0.95
 glow_bloom = 0.42
+glow_blend_mode = 0
 glow_hdr_threshold = 0.68
 glow_hdr_scale = 1.8
-glow_blend_mode = 0
 fog_enabled = true
 fog_light_color = Color(0.4, 0.38, 0.5, 1)
 fog_density = 0.0022
 fog_aerial_perspective = 0.55
 fog_sky_affect = 0.35
 adjustment_enabled = true
+adjustment_brightness = 1.02
 adjustment_contrast = 1.22
 adjustment_saturation = 1.28
-adjustment_brightness = 1.02
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall_stone"]
-albedo_color = Color(0.44, 0.43, 0.41, 1)
-roughness = 0.88
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall_dark_trim"]
-albedo_color = Color(0.31, 0.30, 0.28, 1)
-roughness = 0.82
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fountain_water"]
-albedo_color = Color(0.12, 0.58, 0.88, 0.85)
-transparency = 1
-roughness = 0.03
-metallic = 0.35
-metallic_specular = 1.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gold_finial"]
-albedo_color = Color(1, 0.85, 0.35, 1)
-metallic = 0.92
-roughness = 0.15
-metallic_specular = 0.95
-emission_enabled = true
-emission = Color(1, 0.72, 0.2, 1)
-emission_energy_multiplier = 7.5
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_basin"]
-material = SubResource("StandardMaterial3D_wall_dark_trim")
-top_radius = 1.13
-bottom_radius = 1.17
-height = 0.22
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_water"]
-material = SubResource("StandardMaterial3D_fountain_water")
-top_radius = 1.03
-bottom_radius = 1.03
-height = 0.02
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_pedestal"]
-material = SubResource("StandardMaterial3D_wall_stone")
-top_radius = 0.2
-bottom_radius = 0.27
-height = 0.8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_bowl"]
-material = SubResource("StandardMaterial3D_wall_dark_trim")
-top_radius = 0.5
-bottom_radius = 0.23
-height = 0.12
-
-[sub_resource type="SphereMesh" id="SphereMesh_fountain_orb"]
-material = SubResource("StandardMaterial3D_gold_finial")
-radius = 0.083
-height = 0.167
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_fountain"]
-height = 0.23
-radius = 1.13
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
-albedo_color = Color(1, 0.35, 0.1, 1)
-emission_enabled = true
-emission = Color(1, 0.52, 0.14, 1)
-emission_energy_multiplier = 6.5
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_banner_crimson"]
-albedo_color = Color(0.58, 0.12, 0.15, 1)
-roughness = 0.85
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_base"]
-material = SubResource("StandardMaterial3D_wall_dark_trim")
-top_radius = 0.35
-bottom_radius = 0.45
-height = 1.0
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_bowl"]
-material = SubResource("StandardMaterial3D_wall_dark_trim")
-top_radius = 0.6
-bottom_radius = 0.2
-height = 0.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_fire"]
-material = SubResource("StandardMaterial3D_ember")
-top_radius = 0.48
-bottom_radius = 0.52
-height = 0.15
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_brazier"]
-height = 1.4
-radius = 0.45
-
-[sub_resource type="BoxMesh" id="BoxMesh_gate_banner_ns"]
-material = SubResource("StandardMaterial3D_banner_crimson")
-size = Vector3(1.2, 2.6, 0.05)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gate_banner_ew"]
-material = SubResource("StandardMaterial3D_banner_crimson")
-size = Vector3(0.05, 2.6, 1.2)
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(44, 0.4, 44)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
 albedo_color = Color(0.24, 0.42, 0.25, 1)
@@ -163,9 +69,6 @@ roughness = 0.9
 material = SubResource("StandardMaterial3D_grass")
 size = Vector3(44, 0.4, 44)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(44, 0.4, 44)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cobble_main"]
 albedo_color = Color(0.48, 0.47, 0.45, 1)
 roughness = 0.85
@@ -173,6 +76,62 @@ roughness = 0.85
 [sub_resource type="BoxMesh" id="BoxMesh_plaza_center"]
 material = SubResource("StandardMaterial3D_cobble_main")
 size = Vector3(18, 0.02, 18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall_dark_trim"]
+albedo_color = Color(0.31, 0.3, 0.28, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_basin"]
+material = SubResource("StandardMaterial3D_wall_dark_trim")
+top_radius = 1.13
+bottom_radius = 1.17
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fountain_water"]
+transparency = 1
+albedo_color = Color(0.12, 0.58, 0.88, 0.85)
+metallic = 0.35
+metallic_specular = 1.0
+roughness = 0.03
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_water"]
+material = SubResource("StandardMaterial3D_fountain_water")
+top_radius = 1.03
+bottom_radius = 1.03
+height = 0.02
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall_stone"]
+albedo_color = Color(0.44, 0.43, 0.41, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_pedestal"]
+material = SubResource("StandardMaterial3D_wall_stone")
+top_radius = 0.2
+bottom_radius = 0.27
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fountain_bowl"]
+material = SubResource("StandardMaterial3D_wall_dark_trim")
+bottom_radius = 0.23
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gold_finial"]
+albedo_color = Color(1, 0.85, 0.35, 1)
+metallic = 0.92
+metallic_specular = 0.95
+roughness = 0.15
+emission_enabled = true
+emission = Color(1, 0.72, 0.2, 1)
+emission_energy_multiplier = 7.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_fountain_orb"]
+material = SubResource("StandardMaterial3D_gold_finial")
+radius = 0.083
+height = 0.167
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_fountain"]
+height = 0.23
+radius = 1.13
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dirt_trail"]
 albedo_color = Color(0.44, 0.34, 0.22, 1)
@@ -194,51 +153,73 @@ roughness = 0.9
 material = SubResource("StandardMaterial3D_curb_stone")
 size = Vector3(0.25, 0.08, 18)
 
+[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_h"]
+material = SubResource("StandardMaterial3D_wall_stone")
+size = Vector3(4, 0.8, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_h_cap"]
+material = SubResource("StandardMaterial3D_wall_dark_trim")
+size = Vector3(4.1, 0.12, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_plaza_wall_h"]
+size = Vector3(4, 0.8, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_v"]
+material = SubResource("StandardMaterial3D_wall_stone")
+size = Vector3(0.4, 0.8, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_v_cap"]
+material = SubResource("StandardMaterial3D_wall_dark_trim")
+size = Vector3(0.5, 0.12, 4.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_plaza_wall_v"]
+size = Vector3(0.4, 0.8, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plaza_post"]
+material = SubResource("StandardMaterial3D_wall_dark_trim")
+size = Vector3(0.55, 1.05, 0.55)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns_half"]
 size = Vector3(18.8, 8, 2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew_half"]
-size = Vector3(2, 8, 18.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tower_roof"]
-albedo_color = Color(0.24, 0.28, 0.38, 1)
-roughness = 0.75
-
 [sub_resource type="BoxMesh" id="BoxMesh_wall_ns_half"]
 material = SubResource("StandardMaterial3D_wall_stone")
-size = Vector3(18.8, 5.0, 1.8)
+size = Vector3(18.8, 5, 1.8)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_ns_half_cap"]
 material = SubResource("StandardMaterial3D_wall_dark_trim")
 size = Vector3(18.9, 0.4, 2.2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wall_ew_half"]
-material = SubResource("StandardMaterial3D_wall_stone")
-size = Vector3(1.8, 5.0, 18.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_ew_half_cap"]
-material = SubResource("StandardMaterial3D_wall_dark_trim")
-size = Vector3(2.2, 0.4, 18.9)
-
 [sub_resource type="BoxMesh" id="BoxMesh_gate_pillar_ns"]
 material = SubResource("StandardMaterial3D_wall_dark_trim")
 size = Vector3(1.2, 5.6, 2.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gate_pillar_ew"]
-material = SubResource("StandardMaterial3D_wall_dark_trim")
-size = Vector3(2.2, 5.6, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gate_lintel_ns"]
 material = SubResource("StandardMaterial3D_wall_stone")
 size = Vector3(7.6, 0.8, 2.4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_gate_lintel_ew"]
-material = SubResource("StandardMaterial3D_wall_stone")
-size = Vector3(2.4, 0.8, 7.6)
-
 [sub_resource type="BoxMesh" id="BoxMesh_buttress_ns"]
 material = SubResource("StandardMaterial3D_wall_dark_trim")
 size = Vector3(1.4, 5.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew_half"]
+size = Vector3(2, 8, 18.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_ew_half"]
+material = SubResource("StandardMaterial3D_wall_stone")
+size = Vector3(1.8, 5, 18.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_ew_half_cap"]
+material = SubResource("StandardMaterial3D_wall_dark_trim")
+size = Vector3(2.2, 0.4, 18.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_pillar_ew"]
+material = SubResource("StandardMaterial3D_wall_dark_trim")
+size = Vector3(2.2, 5.6, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_lintel_ew"]
+material = SubResource("StandardMaterial3D_wall_stone")
+size = Vector3(2.4, 0.8, 7.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_buttress_ew"]
 material = SubResource("StandardMaterial3D_wall_dark_trim")
@@ -252,6 +233,10 @@ size = Vector3(3.2, 6.2, 3.2)
 material = SubResource("StandardMaterial3D_wall_dark_trim")
 size = Vector3(3.6, 0.6, 3.6)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tower_roof"]
+albedo_color = Color(0.24, 0.28, 0.38, 1)
+roughness = 0.75
+
 [sub_resource type="CylinderMesh" id="CylinderMesh_tower_roof"]
 material = SubResource("StandardMaterial3D_tower_roof")
 top_radius = 0.05
@@ -259,33 +244,47 @@ bottom_radius = 2.4
 height = 2.2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tower"]
-size = Vector3(3.2, 8.0, 3.2)
+size = Vector3(3.2, 8, 3.2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_h"]
-material = SubResource("StandardMaterial3D_wall_stone")
-size = Vector3(4.0, 0.8, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_h_cap"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_base"]
 material = SubResource("StandardMaterial3D_wall_dark_trim")
-size = Vector3(4.1, 0.12, 0.5)
+top_radius = 0.35
+bottom_radius = 0.45
+height = 1.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_v"]
-material = SubResource("StandardMaterial3D_wall_stone")
-size = Vector3(0.4, 0.8, 4.0)
-
-[sub_resource type="BoxMesh" id="BoxMesh_plaza_wall_v_cap"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_bowl"]
 material = SubResource("StandardMaterial3D_wall_dark_trim")
-size = Vector3(0.5, 0.12, 4.1)
+top_radius = 0.6
+bottom_radius = 0.2
+height = 0.4
 
-[sub_resource type="BoxMesh" id="BoxMesh_plaza_post"]
-material = SubResource("StandardMaterial3D_wall_dark_trim")
-size = Vector3(0.55, 1.05, 0.55)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+albedo_color = Color(1, 0.35, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.52, 0.14, 1)
+emission_energy_multiplier = 6.5
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_plaza_wall_h"]
-size = Vector3(4.0, 0.8, 0.4)
+[sub_resource type="CylinderMesh" id="CylinderMesh_brazier_fire"]
+material = SubResource("StandardMaterial3D_ember")
+top_radius = 0.48
+bottom_radius = 0.52
+height = 0.15
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_plaza_wall_v"]
-size = Vector3(0.4, 0.8, 4.0)
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_brazier"]
+height = 1.4
+radius = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_banner_crimson"]
+albedo_color = Color(0.58, 0.12, 0.15, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_banner_ns"]
+material = SubResource("StandardMaterial3D_banner_crimson")
+size = Vector3(1.2, 2.6, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_banner_ew"]
+material = SubResource("StandardMaterial3D_banner_crimson")
+size = Vector3(0.05, 2.6, 1.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_shop_trigger"]
 size = Vector3(3.6, 2.8, 3.6)
@@ -294,44 +293,21 @@ size = Vector3(3.6, 2.8, 3.6)
 albedo_color = Color(0.9, 0.78, 0.68, 1)
 roughness = 0.75
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elder_robe"]
-albedo_color = Color(0.22, 0.35, 0.58, 1)
-roughness = 0.85
+[sub_resource type="BoxMesh" id="BoxMesh_npc_head"]
+material = SubResource("StandardMaterial3D_skin")
+size = Vector3(0.22, 0.24, 0.22)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grey_hair"]
 albedo_color = Color(0.88, 0.88, 0.9, 1)
 roughness = 0.7
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_staff_wood"]
-albedo_color = Color(0.32, 0.2, 0.12, 1)
+[sub_resource type="BoxMesh" id="BoxMesh_elder_beard"]
+material = SubResource("StandardMaterial3D_grey_hair")
+size = Vector3(0.18, 0.32, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elder_robe"]
+albedo_color = Color(0.22, 0.35, 0.58, 1)
 roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_amber_crystal"]
-albedo_color = Color(1.0, 0.75, 0.2, 1)
-emission_enabled = true
-emission = Color(1.0, 0.7, 0.15, 1)
-emission_energy_multiplier = 0.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_cuirass"]
-albedo_color = Color(0.55, 0.58, 0.62, 1)
-metallic = 0.88
-roughness = 0.3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_tunic"]
-albedo_color = Color(0.55, 0.18, 0.18, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_villager_clothes"]
-albedo_color = Color(0.28, 0.45, 0.32, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_leather"]
-albedo_color = Color(0.35, 0.22, 0.14, 1)
-roughness = 0.75
-
-[sub_resource type="BoxMesh" id="BoxMesh_npc_head"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.22, 0.24, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_elder_torso"]
 material = SubResource("StandardMaterial3D_elder_robe")
@@ -341,25 +317,43 @@ size = Vector3(0.44, 0.52, 0.28)
 material = SubResource("StandardMaterial3D_elder_robe")
 size = Vector3(0.48, 0.82, 0.34)
 
-[sub_resource type="BoxMesh" id="BoxMesh_elder_beard"]
-material = SubResource("StandardMaterial3D_grey_hair")
-size = Vector3(0.18, 0.32, 0.14)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_staff_wood"]
+albedo_color = Color(0.32, 0.2, 0.12, 1)
+roughness = 0.85
 
 [sub_resource type="BoxMesh" id="BoxMesh_staff_shaft"]
 material = SubResource("StandardMaterial3D_staff_wood")
 size = Vector3(0.05, 1.75, 0.05)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_amber_crystal"]
+albedo_color = Color(1, 0.75, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.7, 0.15, 1)
+emission_energy_multiplier = 0.8
+
 [sub_resource type="BoxMesh" id="BoxMesh_staff_crystal"]
 material = SubResource("StandardMaterial3D_amber_crystal")
 size = Vector3(0.12, 0.16, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_npc_trigger"]
+size = Vector3(3.2, 2.5, 3.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_cuirass"]
+albedo_color = Color(0.55, 0.58, 0.62, 1)
+metallic = 0.88
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_helmet"]
+material = SubResource("StandardMaterial3D_guard_cuirass")
+size = Vector3(0.25, 0.26, 0.25)
 
 [sub_resource type="BoxMesh" id="BoxMesh_guard_torso"]
 material = SubResource("StandardMaterial3D_guard_cuirass")
 size = Vector3(0.46, 0.48, 0.28)
 
-[sub_resource type="BoxMesh" id="BoxMesh_guard_helmet"]
-material = SubResource("StandardMaterial3D_guard_cuirass")
-size = Vector3(0.25, 0.26, 0.25)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_tunic"]
+albedo_color = Color(0.55, 0.18, 0.18, 1)
+roughness = 0.85
 
 [sub_resource type="BoxMesh" id="BoxMesh_guard_legs"]
 material = SubResource("StandardMaterial3D_guard_tunic")
@@ -367,30 +361,35 @@ size = Vector3(0.38, 0.78, 0.26)
 
 [sub_resource type="BoxMesh" id="BoxMesh_halberd_shaft"]
 material = SubResource("StandardMaterial3D_staff_wood")
-size = Vector3(0.04, 2.0, 0.04)
+size = Vector3(0.04, 2, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_halberd_blade"]
 material = SubResource("StandardMaterial3D_guard_cuirass")
 size = Vector3(0.28, 0.35, 0.02)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_villager_clothes"]
+albedo_color = Color(0.28, 0.45, 0.32, 1)
+roughness = 0.85
+
 [sub_resource type="BoxMesh" id="BoxMesh_villager_torso"]
 material = SubResource("StandardMaterial3D_villager_clothes")
 size = Vector3(0.42, 0.46, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_leather"]
+albedo_color = Color(0.35, 0.22, 0.14, 1)
+roughness = 0.75
 
 [sub_resource type="BoxMesh" id="BoxMesh_villager_legs"]
 material = SubResource("StandardMaterial3D_leather")
 size = Vector3(0.36, 0.78, 0.25)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_npc_trigger"]
-size = Vector3(3.2, 2.5, 3.2)
-
-[node name="Town" type="Node3D"]
+[node name="Town" type="Node3D" unique_id=1376465905]
 script = ExtResource("1_town_script")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=773948207]
 environment = SubResource("Environment_town")
 
-[node name="SunLight" type="DirectionalLight3D" parent="."]
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=339411150]
 transform = Transform3D(0.819152, -0.344445, 0.458739, 0, 0.799685, 0.60042, -0.573576, -0.491834, 0.655061, 0, 18, 0)
 light_color = Color(1, 0.92, 0.78, 1)
 light_energy = 1.45
@@ -399,933 +398,928 @@ shadow_bias = 0.04
 directional_shadow_split_1 = 0.08
 directional_shadow_split_2 = 0.22
 directional_shadow_split_3 = 0.55
-directional_shadow_max_distance = 180.0
 directional_shadow_blend_splits = true
+directional_shadow_max_distance = 180.0
 
-[node name="Terrain" type="Node3D" parent="."]
+[node name="Terrain" type="Node3D" parent="." unique_id=1943754680]
 
-[node name="TownGround" type="StaticBody3D" parent="Terrain"]
+[node name="TownGround" type="StaticBody3D" parent="Terrain" unique_id=1999881545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/TownGround"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/TownGround" unique_id=473511074]
 shape = SubResource("BoxShape3D_ground")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain/TownGround"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain/TownGround" unique_id=81240747]
 mesh = SubResource("BoxMesh_ground")
 
-[node name="MarketPlaza" type="MeshInstance3D" parent="Terrain"]
+[node name="MarketPlaza" type="MeshInstance3D" parent="Terrain" unique_id=1158335370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
 mesh = SubResource("BoxMesh_plaza_center")
 
-[node name="PlazaFountain" type="StaticBody3D" parent="Terrain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="PlazaFountain" type="StaticBody3D" parent="Terrain" unique_id=1593916458]
 
-[node name="Basin" type="MeshInstance3D" parent="Terrain/PlazaFountain"]
+[node name="Basin" type="MeshInstance3D" parent="Terrain/PlazaFountain" unique_id=1134334518]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
 mesh = SubResource("CylinderMesh_fountain_basin")
 
-[node name="Water" type="MeshInstance3D" parent="Terrain/PlazaFountain"]
+[node name="Water" type="MeshInstance3D" parent="Terrain/PlazaFountain" unique_id=787439351]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 mesh = SubResource("CylinderMesh_fountain_water")
 
-[node name="Pedestal" type="MeshInstance3D" parent="Terrain/PlazaFountain"]
+[node name="Pedestal" type="MeshInstance3D" parent="Terrain/PlazaFountain" unique_id=1903983199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 mesh = SubResource("CylinderMesh_fountain_pedestal")
 
-[node name="UpperBowl" type="MeshInstance3D" parent="Terrain/PlazaFountain"]
+[node name="UpperBowl" type="MeshInstance3D" parent="Terrain/PlazaFountain" unique_id=86513270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57, 0)
 mesh = SubResource("CylinderMesh_fountain_bowl")
 
-[node name="GoldOrb" type="MeshInstance3D" parent="Terrain/PlazaFountain"]
+[node name="GoldOrb" type="MeshInstance3D" parent="Terrain/PlazaFountain" unique_id=2136064538]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0)
 mesh = SubResource("SphereMesh_fountain_orb")
 
-[node name="Collision" type="CollisionShape3D" parent="Terrain/PlazaFountain"]
+[node name="Collision" type="CollisionShape3D" parent="Terrain/PlazaFountain" unique_id=1608503635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.115, 0)
 shape = SubResource("CylinderShape3D_fountain")
 
-[node name="FountainCoreLight" type="OmniLight3D" parent="Terrain/PlazaFountain"]
+[node name="FountainCoreLight" type="OmniLight3D" parent="Terrain/PlazaFountain" unique_id=275033601]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 light_color = Color(1, 0.75, 0.28, 1)
 light_energy = 2.4
-omni_range = 14.0
 shadow_enabled = true
+omni_range = 14.0
 
-[node name="StreetNS" type="MeshInstance3D" parent="Terrain"]
+[node name="StreetNS" type="MeshInstance3D" parent="Terrain" unique_id=906601609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
 mesh = SubResource("BoxMesh_street_ns")
 
-[node name="StreetEW" type="MeshInstance3D" parent="Terrain"]
+[node name="StreetEW" type="MeshInstance3D" parent="Terrain" unique_id=2081038676]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
 mesh = SubResource("BoxMesh_street_ew")
 
-[node name="KerbW" type="MeshInstance3D" parent="Terrain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 0.04, 0)
+[node name="KerbW" type="MeshInstance3D" parent="Terrain" unique_id=1925703592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.04, 0)
 mesh = SubResource("BoxMesh_kerb_long")
 
-[node name="KerbE" type="MeshInstance3D" parent="Terrain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 0.04, 0)
+[node name="KerbE" type="MeshInstance3D" parent="Terrain" unique_id=42497977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.04, 0)
 mesh = SubResource("BoxMesh_kerb_long")
 
-[node name="SpawnPlazaWalls" type="StaticBody3D" parent="Terrain"]
+[node name="SpawnPlazaWalls" type="StaticBody3D" parent="Terrain" unique_id=756623169]
 
-[node name="PlazaWallNW_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallNW_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=876576726]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.4, -8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h")
 
-[node name="PlazaWallNW_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallNW_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1544700202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.85, -8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h_cap")
 
-[node name="PlazaWallNW_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallNW_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=519618018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.4, -8.6)
 shape = SubResource("BoxShape3D_plaza_wall_h")
 
-[node name="PlazaWallNE_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallNE_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1246932424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.4, -8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h")
 
-[node name="PlazaWallNE_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallNE_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1894216241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.85, -8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h_cap")
 
-[node name="PlazaWallNE_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallNE_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=848923371]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.4, -8.6)
 shape = SubResource("BoxShape3D_plaza_wall_h")
 
-[node name="PlazaWallSW_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallSW_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1698919287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.4, 8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h")
 
-[node name="PlazaWallSW_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallSW_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1823772220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.85, 8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h_cap")
 
-[node name="PlazaWallSW_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallSW_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=1529498379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.4, 8.6)
 shape = SubResource("BoxShape3D_plaza_wall_h")
 
-[node name="PlazaWallSE_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallSE_H" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=385647282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.4, 8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h")
 
-[node name="PlazaWallSE_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallSE_H_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=2008494557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.85, 8.6)
 mesh = SubResource("BoxMesh_plaza_wall_h_cap")
 
-[node name="PlazaWallSE_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallSE_H_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=1838723833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.4, 8.6)
 shape = SubResource("BoxShape3D_plaza_wall_h")
 
-[node name="PlazaWallWN_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallWN_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=900065270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.4, -5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v")
 
-[node name="PlazaWallWN_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallWN_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=496670096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.85, -5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v_cap")
 
-[node name="PlazaWallWN_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallWN_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=146767729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.4, -5.5)
 shape = SubResource("BoxShape3D_plaza_wall_v")
 
-[node name="PlazaWallWS_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallWS_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1599690824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.4, 5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v")
 
-[node name="PlazaWallWS_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallWS_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=474074258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.85, 5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v_cap")
 
-[node name="PlazaWallWS_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallWS_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=1671765222]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.4, 5.5)
 shape = SubResource("BoxShape3D_plaza_wall_v")
 
-[node name="PlazaWallEN_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallEN_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=598862497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.4, -5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v")
 
-[node name="PlazaWallEN_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallEN_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1547896090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.85, -5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v_cap")
 
-[node name="PlazaWallEN_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallEN_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=1988011719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.4, -5.5)
 shape = SubResource("BoxShape3D_plaza_wall_v")
 
-[node name="PlazaWallES_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallES_V" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=709055034]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.4, 5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v")
 
-[node name="PlazaWallES_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallES_V_Cap" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1043107675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.85, 5.5)
 mesh = SubResource("BoxMesh_plaza_wall_v_cap")
 
-[node name="PlazaWallES_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PlazaWallES_V_Col" type="CollisionShape3D" parent="Terrain/SpawnPlazaWalls" unique_id=2068345878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.4, 5.5)
 shape = SubResource("BoxShape3D_plaza_wall_v")
 
-[node name="PostNW" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PostNW" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1247706669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.525, -8.6)
 mesh = SubResource("BoxMesh_plaza_post")
 
-[node name="PostNE" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PostNE" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=857277435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.525, -8.6)
 mesh = SubResource("BoxMesh_plaza_post")
 
-[node name="PostSW" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PostSW" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=689419010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.525, 8.6)
 mesh = SubResource("BoxMesh_plaza_post")
 
-[node name="PostSE" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls"]
+[node name="PostSE" type="MeshInstance3D" parent="Terrain/SpawnPlazaWalls" unique_id=1997819476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.525, 8.6)
 mesh = SubResource("BoxMesh_plaza_post")
 
-[node name="Boundaries" type="StaticBody3D" parent="."]
+[node name="Boundaries" type="StaticBody3D" parent="." unique_id=1722876872]
 
-[node name="NorthWallColL" type="CollisionShape3D" parent="Boundaries"]
+[node name="NorthWallColL" type="CollisionShape3D" parent="Boundaries" unique_id=912658176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 4, -22)
 shape = SubResource("BoxShape3D_wall_ns_half")
 
-[node name="NorthWallColR" type="CollisionShape3D" parent="Boundaries"]
+[node name="NorthWallColR" type="CollisionShape3D" parent="Boundaries" unique_id=1736180460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 4, -22)
 shape = SubResource("BoxShape3D_wall_ns_half")
 
-[node name="NorthWallMeshL" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthWallMeshL" type="MeshInstance3D" parent="Boundaries" unique_id=231384928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 2.5, -22)
 mesh = SubResource("BoxMesh_wall_ns_half")
 
-[node name="NorthWallMeshR" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthWallMeshR" type="MeshInstance3D" parent="Boundaries" unique_id=67775690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 2.5, -22)
 mesh = SubResource("BoxMesh_wall_ns_half")
 
-[node name="NorthWallCapL" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthWallCapL" type="MeshInstance3D" parent="Boundaries" unique_id=1985328152]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 5.15, -22)
 mesh = SubResource("BoxMesh_wall_ns_half_cap")
 
-[node name="NorthWallCapR" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthWallCapR" type="MeshInstance3D" parent="Boundaries" unique_id=1134730981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 5.15, -22)
 mesh = SubResource("BoxMesh_wall_ns_half_cap")
 
-[node name="NorthGatePillarL" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthGatePillarL" type="MeshInstance3D" parent="Boundaries" unique_id=303838983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.8, -22)
 mesh = SubResource("BoxMesh_gate_pillar_ns")
 
-[node name="NorthGatePillarR" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthGatePillarR" type="MeshInstance3D" parent="Boundaries" unique_id=1200651199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.8, -22)
 mesh = SubResource("BoxMesh_gate_pillar_ns")
 
-[node name="NorthGateLintel" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthGateLintel" type="MeshInstance3D" parent="Boundaries" unique_id=897349462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -22)
 mesh = SubResource("BoxMesh_gate_lintel_ns")
 
-[node name="NorthButtress1" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthButtress1" type="MeshInstance3D" parent="Boundaries" unique_id=1995584923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.6, -21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="NorthButtress2" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthButtress2" type="MeshInstance3D" parent="Boundaries" unique_id=1377407919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.6, -21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="NorthButtress4" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthButtress4" type="MeshInstance3D" parent="Boundaries" unique_id=2064385112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.6, -21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="NorthButtress5" type="MeshInstance3D" parent="Boundaries"]
+[node name="NorthButtress5" type="MeshInstance3D" parent="Boundaries" unique_id=838922096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.6, -21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="SouthWallColL" type="CollisionShape3D" parent="Boundaries"]
+[node name="SouthWallColL" type="CollisionShape3D" parent="Boundaries" unique_id=1423264462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 4, 22)
 shape = SubResource("BoxShape3D_wall_ns_half")
 
-[node name="SouthWallColR" type="CollisionShape3D" parent="Boundaries"]
+[node name="SouthWallColR" type="CollisionShape3D" parent="Boundaries" unique_id=121348325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 4, 22)
 shape = SubResource("BoxShape3D_wall_ns_half")
 
-[node name="SouthWallMeshL" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthWallMeshL" type="MeshInstance3D" parent="Boundaries" unique_id=2125842318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 2.5, 22)
 mesh = SubResource("BoxMesh_wall_ns_half")
 
-[node name="SouthWallMeshR" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthWallMeshR" type="MeshInstance3D" parent="Boundaries" unique_id=859805793]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 2.5, 22)
 mesh = SubResource("BoxMesh_wall_ns_half")
 
-[node name="SouthWallCapL" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthWallCapL" type="MeshInstance3D" parent="Boundaries" unique_id=1438999208]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 5.15, 22)
 mesh = SubResource("BoxMesh_wall_ns_half_cap")
 
-[node name="SouthWallCapR" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthWallCapR" type="MeshInstance3D" parent="Boundaries" unique_id=268291971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 5.15, 22)
 mesh = SubResource("BoxMesh_wall_ns_half_cap")
 
-[node name="SouthGatePillarL" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthGatePillarL" type="MeshInstance3D" parent="Boundaries" unique_id=910647672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.8, 22)
 mesh = SubResource("BoxMesh_gate_pillar_ns")
 
-[node name="SouthGatePillarR" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthGatePillarR" type="MeshInstance3D" parent="Boundaries" unique_id=51459589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.8, 22)
 mesh = SubResource("BoxMesh_gate_pillar_ns")
 
-[node name="SouthGateLintel" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthGateLintel" type="MeshInstance3D" parent="Boundaries" unique_id=1931772582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 22)
 mesh = SubResource("BoxMesh_gate_lintel_ns")
 
-[node name="SouthButtress1" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthButtress1" type="MeshInstance3D" parent="Boundaries" unique_id=218964452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.6, 21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="SouthButtress2" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthButtress2" type="MeshInstance3D" parent="Boundaries" unique_id=1269514274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.6, 21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="SouthButtress4" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthButtress4" type="MeshInstance3D" parent="Boundaries" unique_id=1721145312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.6, 21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="SouthButtress5" type="MeshInstance3D" parent="Boundaries"]
+[node name="SouthButtress5" type="MeshInstance3D" parent="Boundaries" unique_id=685325849]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.6, 21.1)
 mesh = SubResource("BoxMesh_buttress_ns")
 
-[node name="EastWallColL" type="CollisionShape3D" parent="Boundaries"]
+[node name="EastWallColL" type="CollisionShape3D" parent="Boundaries" unique_id=1431712954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4, -12.6)
 shape = SubResource("BoxShape3D_wall_ew_half")
 
-[node name="EastWallColR" type="CollisionShape3D" parent="Boundaries"]
+[node name="EastWallColR" type="CollisionShape3D" parent="Boundaries" unique_id=1164805250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4, 12.6)
 shape = SubResource("BoxShape3D_wall_ew_half")
 
-[node name="EastWallMeshL" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastWallMeshL" type="MeshInstance3D" parent="Boundaries" unique_id=520872453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2.5, -12.6)
 mesh = SubResource("BoxMesh_wall_ew_half")
 
-[node name="EastWallMeshR" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastWallMeshR" type="MeshInstance3D" parent="Boundaries" unique_id=512521878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2.5, 12.6)
 mesh = SubResource("BoxMesh_wall_ew_half")
 
-[node name="EastWallCapL" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastWallCapL" type="MeshInstance3D" parent="Boundaries" unique_id=251055901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.15, -12.6)
 mesh = SubResource("BoxMesh_wall_ew_half_cap")
 
-[node name="EastWallCapR" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastWallCapR" type="MeshInstance3D" parent="Boundaries" unique_id=1054700545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.15, 12.6)
 mesh = SubResource("BoxMesh_wall_ew_half_cap")
 
-[node name="EastGatePillarL" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastGatePillarL" type="MeshInstance3D" parent="Boundaries" unique_id=1527147522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2.8, -3.2)
 mesh = SubResource("BoxMesh_gate_pillar_ew")
 
-[node name="EastGatePillarR" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastGatePillarR" type="MeshInstance3D" parent="Boundaries" unique_id=810740778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2.8, 3.2)
 mesh = SubResource("BoxMesh_gate_pillar_ew")
 
-[node name="EastGateLintel" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastGateLintel" type="MeshInstance3D" parent="Boundaries" unique_id=1412207661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.2, 0)
 mesh = SubResource("BoxMesh_gate_lintel_ew")
 
-[node name="EastButtress1" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastButtress1" type="MeshInstance3D" parent="Boundaries" unique_id=630314043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.1, 2.6, -12)
 mesh = SubResource("BoxMesh_buttress_ew")
 
-[node name="EastButtress2" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastButtress2" type="MeshInstance3D" parent="Boundaries" unique_id=1490196924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.1, 2.6, -6)
 mesh = SubResource("BoxMesh_buttress_ew")
 
-[node name="EastButtress4" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastButtress4" type="MeshInstance3D" parent="Boundaries" unique_id=374679140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.1, 2.6, 6)
 mesh = SubResource("BoxMesh_buttress_ew")
 
-[node name="EastButtress5" type="MeshInstance3D" parent="Boundaries"]
+[node name="EastButtress5" type="MeshInstance3D" parent="Boundaries" unique_id=1415152123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.1, 2.6, 12)
 mesh = SubResource("BoxMesh_buttress_ew")
 
-[node name="WestWallColL" type="CollisionShape3D" parent="Boundaries"]
+[node name="WestWallColL" type="CollisionShape3D" parent="Boundaries" unique_id=2114643319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 4, -12.6)
 shape = SubResource("BoxShape3D_wall_ew_half")
 
-[node name="WestWallColR" type="CollisionShape3D" parent="Boundaries"]
+[node name="WestWallColR" type="CollisionShape3D" parent="Boundaries" unique_id=322842759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 4, 12.6)
 shape = SubResource("BoxShape3D_wall_ew_half")
 
-[node name="WestWallMeshL" type="MeshInstance3D" parent="Boundaries"]
+[node name="WestWallMeshL" type="MeshInstance3D" parent="Boundaries" unique_id=2112934998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.5, -12.6)
 mesh = SubResource("BoxMesh_wall_ew_half")
 
-[node name="WestWallMeshR" type="MeshInstance3D" parent="Boundaries"]
+[node name="WestWallMeshR" type="MeshInstance3D" parent="Boundaries" unique_id=1903385404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.5, 12.6)
 mesh = SubResource("BoxMesh_wall_ew_half")
 
-[node name="WestWallCapL" type="MeshInstance3D" parent="Boundaries"]
+[node name="WestWallCapL" type="MeshInstance3D" parent="Boundaries" unique_id=2057831537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 5.15, -12.6)
 mesh = SubResource("BoxMesh_wall_ew_half_cap")
 
-[node name="WestWallCapR" type="MeshInstance3D" parent="Boundaries"]
+[node name="WestWallCapR" type="MeshInstance3D" parent="Boundaries" unique_id=240606056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 5.15, 12.6)
 mesh = SubResource("BoxMesh_wall_ew_half_cap")
 
-[node name="WestGatePillarL" type="MeshInstance3D" parent="Boundaries"]
+[node name="WestGatePillarL" type="MeshInstance3D" parent="Boundaries" unique_id=1917228171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.8, -3.2)
 mesh = SubResource("BoxMesh_gate_pillar_ew")
 
-[node name="WestGatePillarR" type="MeshInstance3D" parent="Boundaries"]
+[node name="WestGatePillarR" type="MeshInstance3D" parent="Boundaries" unique_id=464743069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.8, 3.2)
 mesh = SubResource("BoxMesh_gate_pillar_ew")
 
-[node name="WestGateLintel" type="MeshInstance3D" parent="Boundaries"]
+[node name="WestGateLintel" type="MeshInstance3D" parent="Boundaries" unique_id=630866734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 5.2, 0)
 mesh = SubResource("BoxMesh_gate_lintel_ew")
 
-[node name="TowerNW" type="Node3D" parent="Boundaries"]
+[node name="TowerNW" type="Node3D" parent="Boundaries" unique_id=1876277586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -22)
 
-[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerNW"]
+[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerNW" unique_id=609875042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 mesh = SubResource("BoxMesh_tower_body")
 
-[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerNW"]
+[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerNW" unique_id=1676154161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3, 0)
 mesh = SubResource("BoxMesh_tower_parapet")
 
-[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerNW"]
+[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerNW" unique_id=1205498926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0)
 mesh = SubResource("CylinderMesh_tower_roof")
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerNW"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, 0)
+[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerNW" unique_id=1530201477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 shape = SubResource("BoxShape3D_tower")
 
-[node name="TowerNE" type="Node3D" parent="Boundaries"]
+[node name="TowerNE" type="Node3D" parent="Boundaries" unique_id=777432187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -22)
 
-[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerNE"]
+[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerNE" unique_id=1151782216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 mesh = SubResource("BoxMesh_tower_body")
 
-[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerNE"]
+[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerNE" unique_id=508778058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3, 0)
 mesh = SubResource("BoxMesh_tower_parapet")
 
-[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerNE"]
+[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerNE" unique_id=503200614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0)
 mesh = SubResource("CylinderMesh_tower_roof")
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerNE"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, 0)
+[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerNE" unique_id=764859920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 shape = SubResource("BoxShape3D_tower")
 
-[node name="TowerSW" type="Node3D" parent="Boundaries"]
+[node name="TowerSW" type="Node3D" parent="Boundaries" unique_id=1598596423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 22)
 
-[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerSW"]
+[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerSW" unique_id=824782060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 mesh = SubResource("BoxMesh_tower_body")
 
-[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerSW"]
+[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerSW" unique_id=390681328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3, 0)
 mesh = SubResource("BoxMesh_tower_parapet")
 
-[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerSW"]
+[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerSW" unique_id=1499453369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0)
 mesh = SubResource("CylinderMesh_tower_roof")
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerSW"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, 0)
+[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerSW" unique_id=1056509384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 shape = SubResource("BoxShape3D_tower")
 
-[node name="TowerSE" type="Node3D" parent="Boundaries"]
+[node name="TowerSE" type="Node3D" parent="Boundaries" unique_id=2059072512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 22)
 
-[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerSE"]
+[node name="Body" type="MeshInstance3D" parent="Boundaries/TowerSE" unique_id=771284268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 mesh = SubResource("BoxMesh_tower_body")
 
-[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerSE"]
+[node name="Parapet" type="MeshInstance3D" parent="Boundaries/TowerSE" unique_id=1590639109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3, 0)
 mesh = SubResource("BoxMesh_tower_parapet")
 
-[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerSE"]
+[node name="Roof" type="MeshInstance3D" parent="Boundaries/TowerSE" unique_id=106774425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 0)
 mesh = SubResource("CylinderMesh_tower_roof")
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerSE"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, 0)
+[node name="Col" type="CollisionShape3D" parent="Boundaries/TowerSE" unique_id=1736170674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 shape = SubResource("BoxShape3D_tower")
 
-[node name="NorthBrazierL" type="StaticBody3D" parent="Boundaries"]
+[node name="NorthBrazierL" type="StaticBody3D" parent="Boundaries" unique_id=598760567]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, -20.6)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/NorthBrazierL"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/NorthBrazierL" unique_id=1056888914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/NorthBrazierL"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/NorthBrazierL" unique_id=2122685170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/NorthBrazierL"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/NorthBrazierL" unique_id=1774309997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/NorthBrazierL"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/NorthBrazierL" unique_id=1903201805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/NorthBrazierL"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/NorthBrazierL" unique_id=1251855911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="NorthBrazierR" type="StaticBody3D" parent="Boundaries"]
+[node name="NorthBrazierR" type="StaticBody3D" parent="Boundaries" unique_id=636771195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -20.6)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/NorthBrazierR"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/NorthBrazierR" unique_id=954093434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/NorthBrazierR"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/NorthBrazierR" unique_id=2130353440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/NorthBrazierR"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/NorthBrazierR" unique_id=1314458667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/NorthBrazierR"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/NorthBrazierR" unique_id=671869871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/NorthBrazierR"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/NorthBrazierR" unique_id=343948032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="SouthBrazierL" type="StaticBody3D" parent="Boundaries"]
+[node name="SouthBrazierL" type="StaticBody3D" parent="Boundaries" unique_id=739033723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 20.6)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/SouthBrazierL"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/SouthBrazierL" unique_id=135661834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/SouthBrazierL"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/SouthBrazierL" unique_id=1128820177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/SouthBrazierL"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/SouthBrazierL" unique_id=1957846181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/SouthBrazierL"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/SouthBrazierL" unique_id=463947059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/SouthBrazierL"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/SouthBrazierL" unique_id=506990315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="SouthBrazierR" type="StaticBody3D" parent="Boundaries"]
+[node name="SouthBrazierR" type="StaticBody3D" parent="Boundaries" unique_id=264407973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 20.6)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/SouthBrazierR"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/SouthBrazierR" unique_id=1741295613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/SouthBrazierR"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/SouthBrazierR" unique_id=2111084752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/SouthBrazierR"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/SouthBrazierR" unique_id=405451274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/SouthBrazierR"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/SouthBrazierR" unique_id=207264314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/SouthBrazierR"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/SouthBrazierR" unique_id=1952105821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="EastBrazierL" type="StaticBody3D" parent="Boundaries"]
+[node name="EastBrazierL" type="StaticBody3D" parent="Boundaries" unique_id=1410999653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0, -4.2)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/EastBrazierL"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/EastBrazierL" unique_id=25133243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/EastBrazierL"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/EastBrazierL" unique_id=829538978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/EastBrazierL"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/EastBrazierL" unique_id=276429910]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/EastBrazierL"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/EastBrazierL" unique_id=1035543742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/EastBrazierL"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/EastBrazierL" unique_id=1023626490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="EastBrazierR" type="StaticBody3D" parent="Boundaries"]
+[node name="EastBrazierR" type="StaticBody3D" parent="Boundaries" unique_id=689390713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0, 4.2)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/EastBrazierR"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/EastBrazierR" unique_id=998522099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/EastBrazierR"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/EastBrazierR" unique_id=1214542167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/EastBrazierR"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/EastBrazierR" unique_id=1315495168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/EastBrazierR"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/EastBrazierR" unique_id=1283254027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/EastBrazierR"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/EastBrazierR" unique_id=839573421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="WestBrazierL" type="StaticBody3D" parent="Boundaries"]
+[node name="WestBrazierL" type="StaticBody3D" parent="Boundaries" unique_id=17395006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.6, 0, -4.2)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/WestBrazierL"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/WestBrazierL" unique_id=1952569718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/WestBrazierL"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/WestBrazierL" unique_id=881297072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/WestBrazierL"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/WestBrazierL" unique_id=43589444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/WestBrazierL"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/WestBrazierL" unique_id=561768763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/WestBrazierL"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/WestBrazierL" unique_id=530190803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="WestBrazierR" type="StaticBody3D" parent="Boundaries"]
+[node name="WestBrazierR" type="StaticBody3D" parent="Boundaries" unique_id=1513089388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.6, 0, 4.2)
 
-[node name="Base" type="MeshInstance3D" parent="Boundaries/WestBrazierR"]
+[node name="Base" type="MeshInstance3D" parent="Boundaries/WestBrazierR" unique_id=465642917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_brazier_base")
 
-[node name="Bowl" type="MeshInstance3D" parent="Boundaries/WestBrazierR"]
+[node name="Bowl" type="MeshInstance3D" parent="Boundaries/WestBrazierR" unique_id=2047330894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("CylinderMesh_brazier_bowl")
 
-[node name="Fire" type="MeshInstance3D" parent="Boundaries/WestBrazierR"]
+[node name="Fire" type="MeshInstance3D" parent="Boundaries/WestBrazierR" unique_id=633133474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 mesh = SubResource("CylinderMesh_brazier_fire")
 
-[node name="FireLight" type="OmniLight3D" parent="Boundaries/WestBrazierR"]
+[node name="FireLight" type="OmniLight3D" parent="Boundaries/WestBrazierR" unique_id=467984168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 light_color = Color(1, 0.6, 0.18, 1)
 light_energy = 2.2
 omni_range = 10.0
 omni_attenuation = 1.3
 
-[node name="Col" type="CollisionShape3D" parent="Boundaries/WestBrazierR"]
+[node name="Col" type="CollisionShape3D" parent="Boundaries/WestBrazierR" unique_id=589466650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("CylinderShape3D_brazier")
 
-[node name="NorthGateBannerL" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 3.8, -21.8)
+[node name="NorthGateBannerL" type="MeshInstance3D" parent="Boundaries" unique_id=1403968953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.8, -21.8)
 mesh = SubResource("BoxMesh_gate_banner_ns")
 
-[node name="NorthGateBannerR" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 3.8, -21.8)
+[node name="NorthGateBannerR" type="MeshInstance3D" parent="Boundaries" unique_id=974250733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.8, -21.8)
 mesh = SubResource("BoxMesh_gate_banner_ns")
 
-[node name="SouthGateBannerL" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 3.8, 21.8)
+[node name="SouthGateBannerL" type="MeshInstance3D" parent="Boundaries" unique_id=1831762817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.8, 21.8)
 mesh = SubResource("BoxMesh_gate_banner_ns")
 
-[node name="SouthGateBannerR" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 3.8, 21.8)
+[node name="SouthGateBannerR" type="MeshInstance3D" parent="Boundaries" unique_id=507318508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.8, 21.8)
 mesh = SubResource("BoxMesh_gate_banner_ns")
 
-[node name="EastGateBannerL" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 3.8, -2.0)
+[node name="EastGateBannerL" type="MeshInstance3D" parent="Boundaries" unique_id=38256476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 3.8, -2)
 mesh = SubResource("BoxMesh_gate_banner_ew")
 
-[node name="EastGateBannerR" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 3.8, 2.0)
+[node name="EastGateBannerR" type="MeshInstance3D" parent="Boundaries" unique_id=853686442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 3.8, 2)
 mesh = SubResource("BoxMesh_gate_banner_ew")
 
-[node name="WestGateBannerL" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 3.8, -2.0)
+[node name="WestGateBannerL" type="MeshInstance3D" parent="Boundaries" unique_id=1617978091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 3.8, -2)
 mesh = SubResource("BoxMesh_gate_banner_ew")
 
-[node name="WestGateBannerR" type="MeshInstance3D" parent="Boundaries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 3.8, 2.0)
+[node name="WestGateBannerR" type="MeshInstance3D" parent="Boundaries" unique_id=515726321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 3.8, 2)
 mesh = SubResource("BoxMesh_gate_banner_ew")
 
-[node name="OpenWorld" type="StaticBody3D" parent="."]
+[node name="OpenWorld" type="StaticBody3D" parent="." unique_id=1420475183]
 script = ExtResource("18_open_world")
 
-[node name="TeleportGate" parent="." instance=ExtResource("16_portal_scene")]
+[node name="TeleportGate" parent="." unique_id=618928128 instance=ExtResource("16_portal_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.5)
 
-[node name="SavePoint" parent="." instance=ExtResource("17_altar_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -7.0)
+[node name="SavePoint" parent="." unique_id=730458668 instance=ExtResource("17_altar_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -7)
 
-[node name="Buildings" type="Node3D" parent="."]
+[node name="Buildings" type="Node3D" parent="." unique_id=239099608]
 
-[node name="Blacksmith" parent="Buildings" instance=ExtResource("6_building_a")]
-transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -12.5, 0, -11.0)
+[node name="Blacksmith" parent="Buildings" unique_id=1317376035 instance=ExtResource("6_building_a")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -12.5, 0, -11)
 
-[node name="Guildhall" parent="Buildings" instance=ExtResource("7_building_b")]
-transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 12.5, 0, -11.0)
+[node name="Guildhall" parent="Buildings" unique_id=920149630 instance=ExtResource("7_building_b")]
+transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, 12.5, 0, -11)
 
-[node name="Apothecary" parent="Buildings" instance=ExtResource("7_building_b")]
+[node name="Apothecary" parent="Buildings" unique_id=1792616864 instance=ExtResource("7_building_b")]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -12.5, 0, 11.5)
 
-[node name="GeneralStore" parent="Buildings" instance=ExtResource("6_building_a")]
+[node name="GeneralStore" parent="Buildings" unique_id=228877838 instance=ExtResource("6_building_a")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 12.5, 0, 11.5)
 
-[node name="Shops" type="Node3D" parent="."]
+[node name="Shops" type="Node3D" parent="." unique_id=959949857]
 
-[node name="BasicSwordShop" type="Area3D" parent="Shops"]
+[node name="BasicSwordShop" type="Area3D" parent="Shops" unique_id=445914023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -5.5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/BasicSwordShop"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/BasicSwordShop" unique_id=1435536957]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 shape = SubResource("BoxShape3D_shop_trigger")
 
-[node name="Stall" parent="Shops/BasicSwordShop" instance=ExtResource("8_stall_scene")]
+[node name="Stall" parent="Shops/BasicSwordShop" unique_id=2078710833 instance=ExtResource("8_stall_scene")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 0, 0, 0)
 
-[node name="ShopSign" parent="Shops/BasicSwordShop" instance=ExtResource("9_sign_scene")]
+[node name="ShopSign" parent="Shops/BasicSwordShop" unique_id=1081851004 instance=ExtResource("9_sign_scene")]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -1.3, 1.4, 0.7)
-icon_text = "⚔️"
-title_text = "Basic Swords"
 
-[node name="AdvancedSwordShop" type="Area3D" parent="Shops"]
+[node name="AdvancedSwordShop" type="Area3D" parent="Shops" unique_id=2038558674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -5.5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/AdvancedSwordShop"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/AdvancedSwordShop" unique_id=142462886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 shape = SubResource("BoxShape3D_shop_trigger")
 
-[node name="Stall" parent="Shops/AdvancedSwordShop" instance=ExtResource("8_stall_scene")]
+[node name="Stall" parent="Shops/AdvancedSwordShop" unique_id=2112737144 instance=ExtResource("8_stall_scene")]
 transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, 0, 0, 0)
 
-[node name="ShopSign" parent="Shops/AdvancedSwordShop" instance=ExtResource("9_sign_scene")]
+[node name="ShopSign" parent="Shops/AdvancedSwordShop" unique_id=1482318357 instance=ExtResource("9_sign_scene")]
 transform = Transform3D(-0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866025, 1.3, 1.4, 0.7)
-icon_text = "👑"
-title_text = "Royal Blades"
 
-[node name="SkillScrollShop" type="Area3D" parent="Shops"]
+[node name="SkillScrollShop" type="Area3D" parent="Shops" unique_id=154197500]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, 6.5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/SkillScrollShop"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/SkillScrollShop" unique_id=462109047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 shape = SubResource("BoxShape3D_shop_trigger")
 
-[node name="Stall" parent="Shops/SkillScrollShop" instance=ExtResource("8_stall_scene")]
+[node name="Stall" parent="Shops/SkillScrollShop" unique_id=2020002003 instance=ExtResource("8_stall_scene")]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 0, 0, 0)
 
-[node name="ShopSign" parent="Shops/SkillScrollShop" instance=ExtResource("9_sign_scene")]
+[node name="ShopSign" parent="Shops/SkillScrollShop" unique_id=1295193200 instance=ExtResource("9_sign_scene")]
 transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -1.3, 1.4, -0.7)
-icon_text = "📜"
-title_text = "Skill Scrolls"
 
-[node name="PotionShop" type="Area3D" parent="Shops"]
+[node name="PotionShop" type="Area3D" parent="Shops" unique_id=1231957015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 6.5)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/PotionShop"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shops/PotionShop" unique_id=45302735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 shape = SubResource("BoxShape3D_shop_trigger")
 
-[node name="Stall" parent="Shops/PotionShop" instance=ExtResource("8_stall_scene")]
+[node name="Stall" parent="Shops/PotionShop" unique_id=819296531 instance=ExtResource("8_stall_scene")]
 transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 0, 0, 0)
 
-[node name="ShopSign" parent="Shops/PotionShop" instance=ExtResource("9_sign_scene")]
+[node name="ShopSign" parent="Shops/PotionShop" unique_id=1235881703 instance=ExtResource("9_sign_scene")]
 transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 1.3, 1.4, -0.7)
-icon_text = "🧪"
-title_text = "Potions"
 
-[node name="MarketplaceProps" type="Node3D" parent="."]
+[node name="MarketplaceProps" type="Node3D" parent="." unique_id=823040896]
 
-[node name="LanternN" parent="MarketplaceProps" instance=ExtResource("10_lantern_scene")]
+[node name="LanternN" parent="MarketplaceProps" unique_id=1834041122 instance=ExtResource("10_lantern_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -3.8)
 
-[node name="LanternS" parent="MarketplaceProps" instance=ExtResource("10_lantern_scene")]
+[node name="LanternS" parent="MarketplaceProps" unique_id=440622542 instance=ExtResource("10_lantern_scene")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 0, 3.8)
 
-[node name="LanternE" parent="MarketplaceProps" instance=ExtResource("10_lantern_scene")]
+[node name="LanternE" parent="MarketplaceProps" unique_id=307361322 instance=ExtResource("10_lantern_scene")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.2, 0, -2.2)
 
-[node name="LanternW" parent="MarketplaceProps" instance=ExtResource("10_lantern_scene")]
+[node name="LanternW" parent="MarketplaceProps" unique_id=664417414 instance=ExtResource("10_lantern_scene")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.2, 0, 2.2)
 
-[node name="Barrel1" parent="MarketplaceProps" instance=ExtResource("11_barrel_scene")]
+[node name="Barrel1" parent="MarketplaceProps" unique_id=974349371 instance=ExtResource("11_barrel_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -4.6)
 
-[node name="Barrel2" parent="MarketplaceProps" instance=ExtResource("11_barrel_scene")]
+[node name="Barrel2" parent="MarketplaceProps" unique_id=330914632 instance=ExtResource("11_barrel_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -5.1)
 
-[node name="Crate1" parent="MarketplaceProps" instance=ExtResource("12_crate_scene")]
+[node name="Crate1" parent="MarketplaceProps" unique_id=750701631 instance=ExtResource("12_crate_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -4.6)
 
-[node name="Crate2" parent="MarketplaceProps" instance=ExtResource("12_crate_scene")]
+[node name="Crate2" parent="MarketplaceProps" unique_id=374056999 instance=ExtResource("12_crate_scene")]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 4.9, 0, -5.2)
 
-[node name="FlowerPatch1" parent="MarketplaceProps" instance=ExtResource("13_flower_scene")]
+[node name="FlowerPatch1" parent="MarketplaceProps" unique_id=1461897035 instance=ExtResource("13_flower_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, 3.2)
 
-[node name="FlowerPatch2" parent="MarketplaceProps" instance=ExtResource("13_flower_scene")]
+[node name="FlowerPatch2" parent="MarketplaceProps" unique_id=1525236013 instance=ExtResource("13_flower_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, -3.2)
 
-[node name="Bush1" parent="MarketplaceProps" instance=ExtResource("14_bush_scene")]
+[node name="Bush1" parent="MarketplaceProps" unique_id=769853030 instance=ExtResource("14_bush_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 2.5)
 
-[node name="Bush2" parent="MarketplaceProps" instance=ExtResource("14_bush_scene")]
+[node name="Bush2" parent="MarketplaceProps" unique_id=599175080 instance=ExtResource("14_bush_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 2.5)
 
-[node name="Tree1" parent="MarketplaceProps" instance=ExtResource("15_tree_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 0, -16.0)
+[node name="Tree1" parent="MarketplaceProps" unique_id=2080394479 instance=ExtResource("15_tree_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -16)
 
-[node name="Tree2" parent="MarketplaceProps" instance=ExtResource("15_tree_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, -16.0)
+[node name="Tree2" parent="MarketplaceProps" unique_id=1769137673 instance=ExtResource("15_tree_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -16)
 
-[node name="Tree3" parent="MarketplaceProps" instance=ExtResource("15_tree_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 0, 16.0)
+[node name="Tree3" parent="MarketplaceProps" unique_id=1212285406 instance=ExtResource("15_tree_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 16)
 
-[node name="Tree4" parent="MarketplaceProps" instance=ExtResource("15_tree_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, 16.0)
+[node name="Tree4" parent="MarketplaceProps" unique_id=794425340 instance=ExtResource("15_tree_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 16)
 
-[node name="NPCs" type="Node3D" parent="."]
+[node name="NPCs" type="Node3D" parent="." unique_id=1244483250]
 
-[node name="Elder" type="Node3D" parent="NPCs"]
+[node name="Elder" type="Node3D" parent="NPCs" unique_id=720540766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, -2.5)
 
-[node name="Head" type="MeshInstance3D" parent="NPCs/Elder"]
+[node name="Head" type="MeshInstance3D" parent="NPCs/Elder" unique_id=1470017490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, 0)
 mesh = SubResource("BoxMesh_npc_head")
 
-[node name="Beard" type="MeshInstance3D" parent="NPCs/Elder/Head"]
+[node name="Beard" type="MeshInstance3D" parent="NPCs/Elder/Head" unique_id=98313078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, -0.12)
 mesh = SubResource("BoxMesh_elder_beard")
 
-[node name="Torso" type="MeshInstance3D" parent="NPCs/Elder"]
+[node name="Torso" type="MeshInstance3D" parent="NPCs/Elder" unique_id=1217293735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("BoxMesh_elder_torso")
 
-[node name="RobeSkirt" type="MeshInstance3D" parent="NPCs/Elder"]
+[node name="RobeSkirt" type="MeshInstance3D" parent="NPCs/Elder" unique_id=890933668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 mesh = SubResource("BoxMesh_elder_skirt")
 
-[node name="Staff" type="Node3D" parent="NPCs/Elder"]
+[node name="Staff" type="Node3D" parent="NPCs/Elder" unique_id=1215935475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0, 0)
 
-[node name="Shaft" type="MeshInstance3D" parent="NPCs/Elder/Staff"]
+[node name="Shaft" type="MeshInstance3D" parent="NPCs/Elder/Staff" unique_id=2016368475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
 mesh = SubResource("BoxMesh_staff_shaft")
 
-[node name="Crystal" type="MeshInstance3D" parent="NPCs/Elder/Staff"]
+[node name="Crystal" type="MeshInstance3D" parent="NPCs/Elder/Staff" unique_id=273415546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
 mesh = SubResource("BoxMesh_staff_crystal")
 
-[node name="Area3D" type="Area3D" parent="NPCs/Elder"]
+[node name="Area3D" type="Area3D" parent="NPCs/Elder" unique_id=1411291442]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCs/Elder/Area3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCs/Elder/Area3D" unique_id=293250433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("BoxShape3D_npc_trigger")
 
-[node name="Guard" type="Node3D" parent="NPCs"]
+[node name="Guard" type="Node3D" parent="NPCs" unique_id=2083457413]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -5.2)
 
-[node name="Head" type="MeshInstance3D" parent="NPCs/Guard"]
+[node name="Head" type="MeshInstance3D" parent="NPCs/Guard" unique_id=1384324224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 mesh = SubResource("BoxMesh_npc_head")
 
-[node name="Helmet" type="MeshInstance3D" parent="NPCs/Guard/Head"]
+[node name="Helmet" type="MeshInstance3D" parent="NPCs/Guard/Head" unique_id=998138832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 mesh = SubResource("BoxMesh_guard_helmet")
 
-[node name="Torso" type="MeshInstance3D" parent="NPCs/Guard"]
+[node name="Torso" type="MeshInstance3D" parent="NPCs/Guard" unique_id=30471382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
 mesh = SubResource("BoxMesh_guard_torso")
 
-[node name="Legs" type="MeshInstance3D" parent="NPCs/Guard"]
+[node name="Legs" type="MeshInstance3D" parent="NPCs/Guard" unique_id=1893241030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 mesh = SubResource("BoxMesh_guard_legs")
 
-[node name="Halberd" type="Node3D" parent="NPCs/Guard"]
+[node name="Halberd" type="Node3D" parent="NPCs/Guard" unique_id=11108437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0, 0)
 
-[node name="Shaft" type="MeshInstance3D" parent="NPCs/Guard/Halberd"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+[node name="Shaft" type="MeshInstance3D" parent="NPCs/Guard/Halberd" unique_id=416169848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("BoxMesh_halberd_shaft")
 
-[node name="Blade" type="MeshInstance3D" parent="NPCs/Guard/Halberd"]
+[node name="Blade" type="MeshInstance3D" parent="NPCs/Guard/Halberd" unique_id=1445301997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.85, 0)
 mesh = SubResource("BoxMesh_halberd_blade")
 
-[node name="Area3D" type="Area3D" parent="NPCs/Guard"]
+[node name="Area3D" type="Area3D" parent="NPCs/Guard" unique_id=1617736471]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCs/Guard/Area3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCs/Guard/Area3D" unique_id=1718073631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("BoxShape3D_npc_trigger")
 
-[node name="Villager" type="Node3D" parent="NPCs"]
+[node name="Villager" type="Node3D" parent="NPCs" unique_id=574736002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, 3.2)
 
-[node name="Head" type="MeshInstance3D" parent="NPCs/Villager"]
+[node name="Head" type="MeshInstance3D" parent="NPCs/Villager" unique_id=1737658772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
 mesh = SubResource("BoxMesh_npc_head")
 
-[node name="Torso" type="MeshInstance3D" parent="NPCs/Villager"]
+[node name="Torso" type="MeshInstance3D" parent="NPCs/Villager" unique_id=362816666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 mesh = SubResource("BoxMesh_villager_torso")
 
-[node name="Legs" type="MeshInstance3D" parent="NPCs/Villager"]
+[node name="Legs" type="MeshInstance3D" parent="NPCs/Villager" unique_id=1862999554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
 mesh = SubResource("BoxMesh_villager_legs")
 
-[node name="Area3D" type="Area3D" parent="NPCs/Villager"]
+[node name="Area3D" type="Area3D" parent="NPCs/Villager" unique_id=825644752]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCs/Villager/Area3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCs/Villager/Area3D" unique_id=2141133465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("BoxShape3D_npc_trigger")
 
-[node name="Player" parent="." instance=ExtResource("2_player_scene")]
+[node name="Player" parent="." unique_id=740850482 instance=ExtResource("2_player_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
 
-[node name="GameUI" parent="." instance=ExtResource("3_ui_scene")]
+[node name="GameUI" parent="." unique_id=1573905079 instance=ExtResource("3_ui_scene")]
 
-[node name="ShopDialog" parent="." instance=ExtResource("4_shop_scene")]
+[node name="ShopDialog" parent="." unique_id=794961365 instance=ExtResource("4_shop_scene")]
 
-[node name="DialogueBox" parent="." instance=ExtResource("5_dlg_scene")]
+[node name="DialogueBox" parent="." unique_id=984998966 instance=ExtResource("5_dlg_scene")]
+offset_left = 2.0
+offset_top = -1.0
+offset_right = 2.0
+offset_bottom = -1.0
