@@ -33,6 +33,8 @@ var _hurt_timer: float = 0.0
 
 var _original_material: Material = null
 var _walk_cycle_time: float = 0.0
+var _action_seq: int = 0
+var _phase_two_triggered: bool = false
 
 
 func _ready() -> void:
@@ -170,7 +172,9 @@ func _update_ai(delta: float) -> void:
 # ==========================================
 func _perform_normal_melee() -> void:
 	current_state = State.ATTACK
-	_attack_cooldown_timer = 1.2
+	_action_seq += 1
+	var seq := _action_seq
+	_attack_cooldown_timer = 0.94 if _phase_two_triggered else 1.2
 	_face_player()
 
 	if SoundManager != null:
@@ -182,10 +186,14 @@ func _perform_normal_melee() -> void:
 		tween.chain().tween_property(sword_holder, "rotation:x", deg_to_rad(65), 0.15)
 
 	get_tree().create_timer(0.15).timeout.connect(func():
+		if not is_instance_valid(self) or seq != _action_seq or current_state != State.ATTACK:
+			return
 		_set_melee_active(true, 10)
 		get_tree().create_timer(0.18).timeout.connect(func():
+			if not is_instance_valid(self):
+				return
 			_set_melee_active(false, 0)
-			if current_state != State.DEATH and current_state != State.CINEMATIC:
+			if seq == _action_seq and current_state == State.ATTACK:
 				current_state = State.CHASE
 		)
 	)
@@ -196,7 +204,9 @@ func _perform_normal_melee() -> void:
 # ==========================================
 func _perform_strong_slash() -> void:
 	current_state = State.ATTACK
-	_attack_cooldown_timer = 1.6
+	_action_seq += 1
+	var seq := _action_seq
+	_attack_cooldown_timer = 1.25 if _phase_two_triggered else 1.6
 	_face_player()
 
 	# Windup jump
@@ -207,6 +217,8 @@ func _perform_strong_slash() -> void:
 		tween.tween_property(sword_holder, "rotation:x", deg_to_rad(-110), 0.25)
 
 	get_tree().create_timer(0.28).timeout.connect(func():
+		if not is_instance_valid(self) or seq != _action_seq or current_state != State.ATTACK:
+			return
 		if SoundManager != null:
 			SoundManager.play_boss_roar()
 		var drop_tween = create_tween().set_parallel(true)
@@ -217,8 +229,10 @@ func _perform_strong_slash() -> void:
 
 		_set_melee_active(true, 18)
 		get_tree().create_timer(0.2).timeout.connect(func():
+			if not is_instance_valid(self):
+				return
 			_set_melee_active(false, 0)
-			if current_state != State.DEATH and current_state != State.CINEMATIC:
+			if seq == _action_seq and current_state == State.ATTACK:
 				current_state = State.CHASE
 		)
 	)
@@ -229,7 +243,9 @@ func _perform_strong_slash() -> void:
 # ==========================================
 func _perform_area_slam() -> void:
 	current_state = State.SPECIAL_ATTACK
-	_attack_cooldown_timer = 2.4
+	_action_seq += 1
+	var seq := _action_seq
+	_attack_cooldown_timer = 1.88 if _phase_two_triggered else 2.4
 
 	# Show telegraph indicator ring
 	if ground_slam_indicator != null:
@@ -245,8 +261,12 @@ func _perform_area_slam() -> void:
 		jump_tween.chain().tween_property(visuals, "position:y", 0.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 	get_tree().create_timer(0.6).timeout.connect(func():
+		if not is_instance_valid(self):
+			return
 		if ground_slam_indicator != null:
 			ground_slam_indicator.visible = false
+		if seq != _action_seq or current_state != State.SPECIAL_ATTACK:
+			return
 		if SoundManager != null:
 			SoundManager.play_hit()
 			SoundManager.play_boss_roar()
@@ -257,35 +277,49 @@ func _perform_area_slam() -> void:
 			if d <= 4.5:
 				_target_player.take_damage(20)
 
-		if current_state != State.DEATH and current_state != State.CINEMATIC:
+		if seq == _action_seq and current_state == State.SPECIAL_ATTACK:
 			current_state = State.CHASE
 	)
 
 
 # ==========================================
-# Attack 4: Dash / Charge Strike (15 DMG)
+# Attack 4: Telegraphed Dash / Charge Strike (15 DMG)
 # ==========================================
 func _perform_dash_charge() -> void:
 	current_state = State.SPECIAL_ATTACK
-	_attack_cooldown_timer = 2.0
+	_action_seq += 1
+	var seq := _action_seq
+	_attack_cooldown_timer = 1.56 if _phase_two_triggered else 2.0
 	_face_player()
 
 	if visuals == null or _target_player == null:
 		current_state = State.CHASE
 		return
 
-	var forward_dir = -visuals.global_transform.basis.z
-	velocity = forward_dir * 16.0
-	_set_melee_active(true, 15)
+	# Clear 0.32s crouch & glow telegraph before dash strike
+	var windup_tw = create_tween()
+	windup_tw.tween_property(visuals, "position:y", -0.25, 0.18).set_trans(Tween.TRANS_QUAD)
+	windup_tw.chain().tween_property(visuals, "position:y", 0.0, 0.14)
 
-	if SoundManager != null:
-		SoundManager.play_skill_dash()
+	get_tree().create_timer(0.32).timeout.connect(func():
+		if not is_instance_valid(self) or seq != _action_seq or current_state != State.SPECIAL_ATTACK:
+			return
+		_face_player()
+		var forward_dir = -visuals.global_transform.basis.z
+		velocity = forward_dir * (18.0 if _phase_two_triggered else 16.0)
+		_set_melee_active(true, 15)
 
-	get_tree().create_timer(0.35).timeout.connect(func():
-		velocity = Vector3.ZERO
-		_set_melee_active(false, 0)
-		if current_state != State.DEATH and current_state != State.CINEMATIC:
-			current_state = State.CHASE
+		if SoundManager != null:
+			SoundManager.play_skill_dash()
+
+		get_tree().create_timer(0.35).timeout.connect(func():
+			if not is_instance_valid(self):
+				return
+			velocity = Vector3.ZERO
+			_set_melee_active(false, 0)
+			if seq == _action_seq and current_state == State.SPECIAL_ATTACK:
+				current_state = State.CHASE
+		)
 	)
 
 
@@ -325,9 +359,22 @@ func take_damage(amount: int, _knockback_dir: Vector3 = Vector3.ZERO) -> void:
 	if current_hp <= 0:
 		_start_defeat_and_reveal()
 	else:
-		if current_state != State.SPECIAL_ATTACK:
+		if not _phase_two_triggered and current_hp <= int(max_hp * 0.5):
+			_enter_phase_two()
+		if current_state != State.SPECIAL_ATTACK and current_state != State.ATTACK:
 			current_state = State.HURT
 			_hurt_timer = 0.2
+
+
+func _enter_phase_two() -> void:
+	_phase_two_triggered = true
+	move_speed = 4.1
+	if SoundManager != null:
+		SoundManager.play_boss_roar()
+	if visuals != null:
+		var pulse := create_tween()
+		pulse.tween_property(visuals, "scale", Vector3(1.12, 1.12, 1.12), 0.16)
+		pulse.chain().tween_property(visuals, "scale", Vector3.ONE, 0.2)
 
 
 func _flash_hurt() -> void:
@@ -337,7 +384,7 @@ func _flash_hurt() -> void:
 	flash_mat.albedo_color = Color(1.0, 0.3, 0.3, 1.0)
 	body_mesh.set_surface_override_material(0, flash_mat)
 	get_tree().create_timer(0.12).timeout.connect(func():
-		if body_mesh != null:
+		if is_instance_valid(self) and body_mesh != null:
 			body_mesh.set_surface_override_material(0, _original_material)
 	)
 
@@ -347,8 +394,11 @@ func _flash_hurt() -> void:
 # ==========================================
 func _start_defeat_and_reveal() -> void:
 	current_state = State.CINEMATIC
+	_action_seq += 1
 	velocity = Vector3.ZERO
 	_set_melee_active(false, 0)
+	if ground_slam_indicator != null:
+		ground_slam_indicator.visible = false
 	if collision_shape != null:
 		collision_shape.disabled = true
 
