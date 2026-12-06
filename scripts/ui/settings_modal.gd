@@ -50,12 +50,32 @@ signal controls_layout_updated
 var _customize_editor: CustomizeControls = null
 var _active_tab: String = "audio"
 
+# Extended Mobile Graphics & Battery Controls
+var _gfx_scroll: ScrollContainer = null
+var _gfx_list: VBoxContainer = null
+var _preset_btns: Dictionary = {}
+var _slider_res_scale: HSlider = null
+var _val_res_scale: Label = null
+var _slider_shadow_dist: HSlider = null
+var _val_shadow_dist: Label = null
+var _slider_view_dist: HSlider = null
+var _val_view_dist: Label = null
+var _btn_effects_q: Button = null
+var _btn_foliage_q: Button = null
+var _btn_particles_q: Button = null
+var _btn_aa_mode: Button = null
+var _btn_tex_q: Button = null
+var _btn_ao: Button = null
+var _btn_adaptive: Button = null
+var _lbl_perf_telemetry: Label = null
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 30
 	visible = false
 
+	_build_extended_graphics_ui()
 	_apply_theme()
 	_connect_signals()
 	_populate_values()
@@ -246,17 +266,219 @@ func _populate_values() -> void:
 func _toggle_fps() -> void:
 	if SaveManager == null:
 		return
-	SaveManager.settings_target_fps = 30 if SaveManager.settings_target_fps == 60 else 60
-	Engine.max_fps = SaveManager.settings_target_fps
+	var cur := SaveManager.settings_target_fps
+	SaveManager.settings_target_fps = 45 if cur == 30 else (60 if cur == 45 else 30)
+	if PerformanceManager != null:
+		PerformanceManager.mark_custom_and_apply()
+	else:
+		Engine.max_fps = SaveManager.settings_target_fps
 	_refresh_graphics_labels()
 
 
 func _toggle_shadows() -> void:
 	if SaveManager == null:
 		return
-	SaveManager.settings_shadows_enabled = not SaveManager.settings_shadows_enabled
-	_apply_shadows_to_active_tree(get_tree().root, SaveManager.settings_shadows_enabled)
+	SaveManager.settings_shadow_quality = (SaveManager.settings_shadow_quality + 1) % 4
+	SaveManager.settings_shadows_enabled = SaveManager.settings_shadow_quality > 0
+	if PerformanceManager != null:
+		PerformanceManager.mark_custom_and_apply()
+	else:
+		_apply_shadows_to_active_tree(get_tree().root, SaveManager.settings_shadows_enabled)
 	_refresh_graphics_labels()
+
+
+func _build_extended_graphics_ui() -> void:
+	if page_graphics == null:
+		return
+	var fps_row := page_graphics.get_node_or_null("FpsRow")
+	var sh_row := page_graphics.get_node_or_null("ShadowsRow")
+
+	_gfx_scroll = ScrollContainer.new()
+	_gfx_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_gfx_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page_graphics.add_child(_gfx_scroll)
+
+	_gfx_list = VBoxContainer.new()
+	_gfx_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gfx_list.add_theme_constant_override("separation", 10)
+	_gfx_scroll.add_child(_gfx_list)
+
+	# 1. Mobile Preset Bar (Battery Saver / Balanced / Performance)
+	var p_hdr := Label.new()
+	p_hdr.text = "Graphics & Battery Preset"
+	p_hdr.add_theme_font_size_override("font_size", 14)
+	p_hdr.add_theme_color_override("font_color", Color(0.97, 0.84, 0.45))
+	_gfx_list.add_child(p_hdr)
+
+	var p_row := HBoxContainer.new()
+	p_row.add_theme_constant_override("separation", 8)
+	_gfx_list.add_child(p_row)
+	for p_info in [
+		{"id": "battery_saver", "label": "BATTERY SAVER"},
+		{"id": "balanced", "label": "BALANCED"},
+		{"id": "performance", "label": "PERFORMANCE"}
+	]:
+		var pb := Button.new()
+		pb.text = p_info["label"]
+		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pb.custom_minimum_size = Vector2(0, 38)
+		pb.focus_mode = Control.FOCUS_NONE
+		pb.add_theme_font_size_override("font_size", 12)
+		var pid: String = p_info["id"]
+		pb.pressed.connect(func():
+			if PerformanceManager != null:
+				PerformanceManager.apply_preset(pid, false)
+			_populate_values()
+		)
+		UIThemeHelper.attach_button_juice(pb)
+		p_row.add_child(pb)
+		_preset_btns[pid] = pb
+
+	# Re-parent existing FpsRow & ShadowsRow cleanly inside ScrollContainer
+	if fps_row != null:
+		page_graphics.remove_child(fps_row)
+		_gfx_list.add_child(fps_row)
+	if sh_row != null:
+		page_graphics.remove_child(sh_row)
+		_gfx_list.add_child(sh_row)
+
+	# 2. Sliders (Resolution Scale, Shadow Distance, View Distance)
+	var res_pair := _add_gfx_slider_row("Resolution Scale", 65.0, 100.0, 5.0, func(v: float):
+		if SaveManager != null:
+			SaveManager.settings_render_scale = v / 100.0
+		if PerformanceManager != null:
+			PerformanceManager.mark_custom_and_apply()
+		_refresh_graphics_labels()
+	)
+	_slider_res_scale = res_pair["slider"]
+	_val_res_scale = res_pair["val"]
+
+	var sd_pair := _add_gfx_slider_row("Shadow Distance", 45.0, 160.0, 5.0, func(v: float):
+		if SaveManager != null:
+			SaveManager.settings_shadow_distance = v
+		if PerformanceManager != null:
+			PerformanceManager.mark_custom_and_apply()
+		_refresh_graphics_labels()
+	)
+	_slider_shadow_dist = sd_pair["slider"]
+	_val_shadow_dist = sd_pair["val"]
+
+	var vd_pair := _add_gfx_slider_row("View Distance", 110.0, 260.0, 10.0, func(v: float):
+		if SaveManager != null:
+			SaveManager.settings_view_distance = v
+		if PerformanceManager != null:
+			PerformanceManager.mark_custom_and_apply()
+		_refresh_graphics_labels()
+	)
+	_slider_view_dist = vd_pair["slider"]
+	_val_view_dist = vd_pair["val"]
+
+	# 3. Toggle Buttons (Effects, Foliage, Particles, Anti-Aliasing, Texture Quality, AO, Adaptive)
+	_btn_effects_q = _add_gfx_toggle_row("Effects & Post-Processing", func():
+		if SaveManager != null:
+			SaveManager.settings_effects_quality = (SaveManager.settings_effects_quality + 1) % 3
+			if PerformanceManager != null:
+				PerformanceManager.mark_custom_and_apply()
+			_refresh_graphics_labels()
+	)
+	_btn_foliage_q = _add_gfx_toggle_row("Foliage & Grass Density", func():
+		if SaveManager != null:
+			SaveManager.settings_foliage_density = (SaveManager.settings_foliage_density + 1) % 3
+			if PerformanceManager != null:
+				PerformanceManager.mark_custom_and_apply()
+			_refresh_graphics_labels()
+	)
+	_btn_particles_q = _add_gfx_toggle_row("Particle Quality", func():
+		if SaveManager != null:
+			SaveManager.settings_particle_quality = (SaveManager.settings_particle_quality + 1) % 3
+			if PerformanceManager != null:
+				PerformanceManager.mark_custom_and_apply()
+			_refresh_graphics_labels()
+	)
+	_btn_aa_mode = _add_gfx_toggle_row("Anti-Aliasing (MSAA)", func():
+		if SaveManager != null:
+			SaveManager.settings_aa_mode = 1 if SaveManager.settings_aa_mode == 0 else 0
+			if PerformanceManager != null:
+				PerformanceManager.mark_custom_and_apply()
+			_refresh_graphics_labels()
+	)
+	_btn_tex_q = _add_gfx_toggle_row("Texture Quality", func():
+		if SaveManager != null:
+			SaveManager.settings_texture_quality = (SaveManager.settings_texture_quality + 1) % 3
+			if PerformanceManager != null:
+				PerformanceManager.mark_custom_and_apply()
+			_refresh_graphics_labels()
+	)
+	_btn_ao = _add_gfx_toggle_row("Ambient Occlusion (SSAO)", func():
+		if SaveManager != null:
+			SaveManager.settings_ao_enabled = not SaveManager.settings_ao_enabled
+			if PerformanceManager != null:
+				PerformanceManager.mark_custom_and_apply()
+			_refresh_graphics_labels()
+	)
+	_btn_adaptive = _add_gfx_toggle_row("Adaptive Performance Scaling", func():
+		if SaveManager != null:
+			SaveManager.settings_adaptive_perf = not SaveManager.settings_adaptive_perf
+			if PerformanceManager != null:
+				PerformanceManager.apply_all_settings()
+			_refresh_graphics_labels()
+	)
+
+	_lbl_perf_telemetry = Label.new()
+	_lbl_perf_telemetry.add_theme_font_size_override("font_size", 12)
+	_lbl_perf_telemetry.add_theme_color_override("font_color", Color(0.65, 0.85, 0.72))
+	_gfx_list.add_child(_lbl_perf_telemetry)
+
+
+func _add_gfx_slider_row(title: String, min_v: float, max_v: float, step_v: float, on_change: Callable) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var lbl := Label.new()
+	lbl.text = title
+	lbl.custom_minimum_size = Vector2(180, 0)
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color(0.92, 0.91, 0.88))
+	row.add_child(lbl)
+
+	var sl := HSlider.new()
+	sl.min_value = min_v
+	sl.max_value = max_v
+	sl.step = step_v
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sl.value_changed.connect(on_change)
+	row.add_child(sl)
+
+	var val := Label.new()
+	val.custom_minimum_size = Vector2(64, 0)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val.add_theme_font_size_override("font_size", 13)
+	val.add_theme_color_override("font_color", Color(0.97, 0.84, 0.45))
+	row.add_child(val)
+	_gfx_list.add_child(row)
+	return {"slider": sl, "val": val}
+
+
+func _add_gfx_toggle_row(title: String, on_press: Callable) -> Button:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var lbl := Label.new()
+	lbl.text = title
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color(0.92, 0.91, 0.88))
+	row.add_child(lbl)
+
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(160, 38)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_font_size_override("font_size", 13)
+	UIThemeHelper.apply_button_theme(btn, "secondary")
+	UIThemeHelper.attach_button_juice(btn)
+	btn.pressed.connect(on_press)
+	row.add_child(btn)
+	_gfx_list.add_child(row)
+	return btn
 
 
 func _apply_shadows_to_active_tree(node: Node, enabled: bool) -> void:
@@ -269,10 +491,46 @@ func _apply_shadows_to_active_tree(node: Node, enabled: bool) -> void:
 func _refresh_graphics_labels() -> void:
 	if SaveManager == null:
 		return
+	var tier_names := ["LOW", "MEDIUM", "HIGH"]
+	var sh_names := ["OFF", "LOW", "MEDIUM", "HIGH"]
+	for pid in _preset_btns:
+		var pb: Button = _preset_btns[pid]
+		UIThemeHelper.apply_button_theme(pb, "gold" if SaveManager.settings_graphics_preset == pid else "secondary")
 	if btn_fps != null:
 		btn_fps.text = "%d FPS" % SaveManager.settings_target_fps
 	if btn_shadows != null:
-		btn_shadows.text = "ON" if SaveManager.settings_shadows_enabled else "OFF"
+		btn_shadows.text = sh_names[clampi(SaveManager.settings_shadow_quality, 0, 3)]
+	if _slider_res_scale != null:
+		_slider_res_scale.set_value_no_signal(round(SaveManager.settings_render_scale * 100.0))
+	if _val_res_scale != null:
+		_val_res_scale.text = "%d%%" % int(round(SaveManager.settings_render_scale * 100.0))
+	if _slider_shadow_dist != null:
+		_slider_shadow_dist.set_value_no_signal(SaveManager.settings_shadow_distance)
+	if _val_shadow_dist != null:
+		_val_shadow_dist.text = "%dm" % int(round(SaveManager.settings_shadow_distance))
+	if _slider_view_dist != null:
+		_slider_view_dist.set_value_no_signal(SaveManager.settings_view_distance)
+	if _val_view_dist != null:
+		_val_view_dist.text = "%dm" % int(round(SaveManager.settings_view_distance))
+	if _btn_effects_q != null:
+		_btn_effects_q.text = tier_names[clampi(SaveManager.settings_effects_quality, 0, 2)]
+	if _btn_foliage_q != null:
+		_btn_foliage_q.text = tier_names[clampi(SaveManager.settings_foliage_density, 0, 2)]
+	if _btn_particles_q != null:
+		_btn_particles_q.text = tier_names[clampi(SaveManager.settings_particle_quality, 0, 2)]
+	if _btn_aa_mode != null:
+		_btn_aa_mode.text = "2x MSAA" if SaveManager.settings_aa_mode >= 1 else "OFF"
+	if _btn_tex_q != null:
+		_btn_tex_q.text = tier_names[clampi(SaveManager.settings_texture_quality, 0, 2)]
+	if _btn_ao != null:
+		_btn_ao.text = "ON" if SaveManager.settings_ao_enabled else "OFF"
+	if _btn_adaptive != null:
+		_btn_adaptive.text = "ON" if SaveManager.settings_adaptive_perf else "OFF"
+	if _lbl_perf_telemetry != null and PerformanceManager != null:
+		var st: Dictionary = PerformanceManager.get_runtime_stats()
+		_lbl_perf_telemetry.text = "Mode: %s  |  Live: %d FPS (%.1fms)  |  Mem: %.1f MB  |  Adaptive Trim: %d" % [
+			str(st["preset"]).to_upper(), int(st["fps"]), float(st["frame_ms"]), float(st["static_mem_mb"]), int(st["adaptive_tier"])
+		]
 
 
 func _open_customize_controls() -> void:

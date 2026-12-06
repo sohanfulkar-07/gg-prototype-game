@@ -10,6 +10,7 @@ var _music_player: AudioStreamPlayer
 var _music_playback: AudioStreamGeneratorPlayback
 var _is_music_active: bool = false
 var _music_time: float = 0.0
+var _is_app_backgrounded: bool = false
 
 # Volume scales
 var master_volume: float = 1.0
@@ -65,18 +66,39 @@ func _apply_volumes() -> void:
 		_music_player.volume_db = linear_to_db(max(0.0001, master_volume * music_volume * 0.75))
 
 
-func _process(delta: float) -> void:
-	if _is_music_active and _music_playback != null:
-		_generate_ambience_music_frames()
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			_is_app_backgrounded = true
+			if _audio_player != null:
+				_audio_player.stream_paused = true
+			if _music_player != null:
+				_music_player.stream_paused = true
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_is_app_backgrounded = false
+			if _audio_player != null:
+				_audio_player.stream_paused = false
+			if _music_player != null:
+				_music_player.stream_paused = false
+
+
+func _process(_delta: float) -> void:
+	if not _is_music_active or _is_app_backgrounded or _music_playback == null:
+		return
+	if master_volume <= 0.01 or music_volume <= 0.01:
+		return
+	if get_tree() != null and get_tree().paused:
+		return
+	_generate_ambience_music_frames()
 
 
 ## Procedurally generates feudal pentatonic bamboo-flute wind swells, plucked koto notes, and taiko pulse
 func _generate_ambience_music_frames() -> void:
 	var available = _music_playback.get_frames_available()
-	if available <= 0:
+	if available < 128:
 		return
 
-	var to_write = min(available, 1024)
+	var to_write = mini(available, 512)
 	# Japanese Hirajoshi/In pentatonic scale over D: D3, E3, F3, A3, Bb3, D4, F4, A4
 	var scale_notes := [146.83, 174.61, 220.0, 233.08, 293.66, 349.23, 220.0, 164.81]
 

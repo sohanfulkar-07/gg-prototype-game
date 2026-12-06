@@ -70,6 +70,11 @@ var _cd_airstrike: float = 0.0
 var _cd_medkit: float = 0.0
 
 var _barrels: Array[Dictionary] = []
+var _tracer_pool: Array[Dictionary] = []
+var _tracer_cursor: int = 0
+var _spark_pool: Array[Dictionary] = []
+var _spark_cursor: int = 0
+var _dirty_save: bool = false
 
 # HUD References
 var _hud_layer: CanvasLayer = null
@@ -121,6 +126,7 @@ func _ready() -> void:
 
 	_build_wasteland_environment()
 	_spawn_explosive_barrels()
+	_init_ballistic_vfx_pools()
 	_build_sniper_hud()
 
 	if player != null:
@@ -667,6 +673,11 @@ func _start_wave(wave_num: int) -> void:
 	_spawn_queue.clear()
 
 	var total := 5 + wave_num * 3
+	var preset := SaveManager.settings_graphics_preset if SaveManager != null else "balanced"
+	if preset == "battery_saver":
+		total = mini(total, 11)
+	elif preset == "balanced":
+		total = mini(total, 15)
 	for i in range(total):
 		if wave_num >= 3 and i == total - 1 and wave_num % 2 == 1:
 			_spawn_queue.append("colossus")
@@ -721,9 +732,12 @@ func _process(delta: float) -> void:
 		_is_between_waves = true
 		_wave_pause_timer = 2.6
 		_show_feedback("WAVE %d CLEARED! RESUPPLYING..." % _wave, Color(0.42, 0.98, 0.56))
-		if SaveManager != null and _wave > SaveManager.zombie_best_wave:
-			SaveManager.zombie_best_wave = _wave
-			SaveManager.save_game()
+		if SaveManager != null:
+			if _wave > SaveManager.zombie_best_wave:
+				SaveManager.zombie_best_wave = _wave
+			if _dirty_save:
+				SaveManager.save_game()
+				_dirty_save = false
 
 	# Scope Camera Aim + Breath Sway + Rangefinder
 	if _is_scoped and scope_camera != null:
@@ -1008,49 +1022,83 @@ func _trigger_medkit() -> void:
 	_show_feedback("MEDKIT APPLIED: HERO +45 HP | CAMP +35%", Color(0.42, 0.98, 0.58))
 
 
+func _init_ballistic_vfx_pools() -> void:
+	for _i in range(6):
+		var beam := MeshInstance3D.new()
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var bm := CylinderMesh.new()
+		bm.top_radius = 0.035
+		bm.bottom_radius = 0.035
+		bm.height = 1.0
+		bm.radial_segments = 6
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(1.0, 0.88, 0.42, 0.95)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bm.material = mat
+		beam.mesh = bm
+		beam.visible = false
+		_vfx_root.add_child(beam)
+		_tracer_pool.append({"node": beam, "mat": mat, "tw": null})
+
+	for _i in range(8):
+		var orb := MeshInstance3D.new()
+		orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var sm := SphereMesh.new()
+		sm.radius = 0.35
+		sm.height = 0.7
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(1.0, 0.72, 0.28, 0.95)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.material = mat
+		orb.mesh = sm
+		orb.visible = false
+		_vfx_root.add_child(orb)
+		_spark_pool.append({"node": orb, "mat": mat, "tw": null})
+
+
 func _spawn_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
 	var dist := from_pos.distance_to(to_pos)
-	if dist < 0.3:
+	if dist < 0.3 or _tracer_pool.is_empty():
 		return
-	var beam := MeshInstance3D.new()
-	var bm := CylinderMesh.new()
-	bm.top_radius = 0.035
-	bm.bottom_radius = 0.035
-	bm.height = dist
-	bm.radial_segments = 6
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.88, 0.42, 0.95)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bm.material = mat
-	beam.mesh = bm
-	_vfx_root.add_child(beam)
+	var slot: Dictionary = _tracer_pool[_tracer_cursor]
+	_tracer_cursor = (_tracer_cursor + 1) % _tracer_pool.size()
+	var beam: MeshInstance3D = slot["node"]
+	var mat: StandardMaterial3D = slot["mat"]
+	if slot["tw"] is Tween and (slot["tw"] as Tween).is_valid():
+		(slot["tw"] as Tween).kill()
+	mat.albedo_color.a = 0.95
+	beam.scale = Vector3(1.0, dist, 1.0)
 	beam.global_position = from_pos.lerp(to_pos, 0.5)
 	beam.look_at(to_pos, Vector3.UP)
 	beam.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	beam.visible = true
 
 	var tw := create_tween()
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.16)
-	tw.tween_callback(beam.queue_free)
+	tw.tween_callback(func(): beam.visible = false)
+	slot["tw"] = tw
 
 
 func _spawn_impact_spark(pos: Vector3, col: Color) -> void:
-	var orb := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.35
-	sm.height = 0.7
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = col
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.material = mat
-	orb.mesh = sm
+	if _spark_pool.is_empty():
+		return
+	var slot: Dictionary = _spark_pool[_spark_cursor]
+	_spark_cursor = (_spark_cursor + 1) % _spark_pool.size()
+	var orb: MeshInstance3D = slot["node"]
+	var mat: StandardMaterial3D = slot["mat"]
+	if slot["tw"] is Tween and (slot["tw"] as Tween).is_valid():
+		(slot["tw"] as Tween).kill()
+	mat.albedo_color = Color(col.r, col.g, col.b, 0.95)
 	orb.position = pos
-	_vfx_root.add_child(orb)
+	orb.scale = Vector3.ONE
+	orb.visible = true
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(orb, "scale", Vector3.ONE * 2.1, 0.18)
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.18)
-	tw.chain().tween_callback(orb.queue_free)
+	tw.chain().tween_callback(func(): orb.visible = false)
+	slot["tw"] = tw
 
 
 func _spawn_explosion_fx(pos: Vector3) -> void:
@@ -1113,7 +1161,7 @@ func _on_zombie_killed(_z: ZombieWastelandEnemy, was_headshot: bool, score_val: 
 			SaveManager.zombie_high_score = _score
 		if _wave > SaveManager.zombie_best_wave:
 			SaveManager.zombie_best_wave = _wave
-		SaveManager.save_game()
+		_dirty_save = true
 	if player != null and player.has_signal("coins_changed") and SaveManager != null:
 		player.coins_changed.emit(SaveManager.coins)
 

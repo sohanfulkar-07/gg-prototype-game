@@ -2,7 +2,7 @@ extends Node
 
 # Official Game Identity
 const GAME_NAME: String = "SwordStrike"
-const GAME_VERSION: String = "5.5.0"
+const GAME_VERSION: String = "5.6.0"
 
 signal mission_completed(mission_id: int)
 signal coins_updated(total_coins: int)
@@ -504,17 +504,16 @@ func apply_global_graphics_and_textures(scene_root: Node = null) -> void:
 			env = Environment.new()
 			world_env.environment = env
 			
-		# Enforce ACES Filmic Tonemap for high dynamic range cinematic color grading
+		# Enforce clean mobile-balanced ACES Filmic Tonemap & HDR Glow
 		env.tonemap_mode = Environment.TONE_MAPPER_ACES
-		env.tonemap_exposure = 1.14
-		env.tonemap_white = 1.05
+		env.tonemap_exposure = 1.08
+		env.tonemap_white = 1.08
 		
-		# Enforce AAA Cinematic HDR Bloom & Radiant Glow (matching high-end reference)
 		env.glow_enabled = true
-		env.glow_intensity = 0.95
-		env.glow_bloom = 0.42
-		env.glow_hdr_threshold = 0.68
-		env.glow_hdr_scale = 1.8
+		env.glow_intensity = 0.44
+		env.glow_bloom = 0.16
+		env.glow_hdr_threshold = 0.96
+		env.glow_hdr_scale = 1.35
 		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 		
 		# Enforce High-Contrast Color Grading & Rich Saturation
@@ -553,8 +552,15 @@ func apply_global_graphics_and_textures(scene_root: Node = null) -> void:
 	# 3. Enhanced PBR Textures, Metallic Specular & High-Energy Emissives
 	_enhance_materials_recursive(target)
 
+	# 4. Apply user's mobile Graphics Preset / FPS / Adaptive settings
+	if PerformanceManager != null:
+		PerformanceManager.apply_to_scene(target)
+
 
 func _configure_mission_shadows_only(node: Node) -> void:
+	if PerformanceManager != null:
+		PerformanceManager.apply_to_scene(node)
+		return
 	var shadows_enabled := SaveManager.settings_shadows_enabled if SaveManager != null else true
 	if node is DirectionalLight3D:
 		var dir_light := node as DirectionalLight3D
@@ -569,11 +575,11 @@ func _configure_lights_recursive(node: Node) -> void:
 		var dir_light = node as DirectionalLight3D
 		dir_light.shadow_enabled = true
 		dir_light.shadow_bias = 0.035
-		dir_light.directional_shadow_split_1 = 0.08
-		dir_light.directional_shadow_split_2 = 0.22
-		dir_light.directional_shadow_split_3 = 0.55
-		dir_light.directional_shadow_blend_splits = true
-		dir_light.directional_shadow_max_distance = 180.0
+		dir_light.directional_shadow_split_1 = 0.10
+		dir_light.directional_shadow_split_2 = 0.28
+		dir_light.directional_shadow_split_3 = 0.60
+		dir_light.directional_shadow_blend_splits = false
+		dir_light.directional_shadow_max_distance = 95.0
 		# Warm, radiant sunlight
 		dir_light.light_color = Color(1.0, 0.92, 0.78, 1)
 		dir_light.light_energy = maxf(dir_light.light_energy, 1.4)
@@ -620,6 +626,6 @@ func _tune_pbr_material(mat: StandardMaterial3D) -> void:
 		mat.metallic_specular = 0.50
 		mat.roughness = clampf(mat.roughness, 0.55, 0.85)
 		
-	# Radiant Emissive Glow (blazing core effect matching reference screenshot)
+	# Radiant Emissive Glow balanced for mobile HDR threshold
 	if mat.emission_enabled:
-		mat.emission_energy_multiplier = maxf(mat.emission_energy_multiplier, 5.5)
+		mat.emission_energy_multiplier = minf(maxf(mat.emission_energy_multiplier, 1.8), 3.6)

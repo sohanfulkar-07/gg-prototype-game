@@ -8,7 +8,7 @@ signal data_reset
 
 # Game Identity & Version
 const GAME_NAME: String = "SwordStrike"
-const GAME_VERSION: String = "5.5.0"
+const GAME_VERSION: String = "5.6.0"
 var game_name: String = GAME_NAME
 var game_version: String = GAME_VERSION
 
@@ -50,14 +50,68 @@ var has_watched_intro: bool = false
 var settings_master_volume: float = 1.0
 var settings_sfx_volume: float = 1.0
 var settings_music_volume: float = 0.8
-var settings_target_fps: int = 60
+var settings_target_fps: int = 45
 var settings_shadows_enabled: bool = true
 var settings_camera_sensitivity: float = 1.0
+
+# Mobile Graphics & Adaptive Performance Persistence
+var settings_graphics_preset: String = "balanced"
+var settings_render_scale: float = 0.85
+var settings_shadow_quality: int = 2
+var settings_shadow_distance: float = 85.0
+var settings_ao_enabled: bool = false
+var settings_aa_mode: int = 0
+var settings_texture_quality: int = 1
+var settings_foliage_density: int = 1
+var settings_particle_quality: int = 1
+var settings_view_distance: float = 180.0
+var settings_effects_quality: int = 1
+var settings_adaptive_perf: bool = true
 
 
 func _ready() -> void:
 	if has_save_file():
 		load_game()
+	else:
+		_apply_platform_default_graphics()
+
+
+func _apply_platform_default_graphics() -> void:
+	if OS.get_name() == "Android":
+		var cores := OS.get_processor_count()
+		var phys_gb := float(OS.get_memory_info().get("physical", 0)) / (1024.0 * 1024.0 * 1024.0)
+		if cores <= 4 or (phys_gb > 0.5 and phys_gb < 4.5):
+			settings_graphics_preset = "battery_saver"
+			settings_target_fps = 30
+			settings_render_scale = 0.75
+			settings_shadow_quality = 1
+			settings_shadow_distance = 55.0
+			settings_foliage_density = 0
+			settings_particle_quality = 0
+			settings_view_distance = 135.0
+			settings_effects_quality = 0
+		else:
+			settings_graphics_preset = "balanced"
+			settings_target_fps = 45
+			settings_render_scale = 0.85
+			settings_shadow_quality = 2
+			settings_shadow_distance = 85.0
+			settings_foliage_density = 1
+			settings_particle_quality = 1
+			settings_view_distance = 180.0
+			settings_effects_quality = 1
+	else:
+		settings_graphics_preset = "performance"
+		settings_target_fps = 60
+		settings_render_scale = 1.0
+		settings_shadow_quality = 3
+		settings_shadow_distance = 125.0
+		settings_aa_mode = 1
+		settings_texture_quality = 2
+		settings_foliage_density = 2
+		settings_particle_quality = 2
+		settings_view_distance = 240.0
+		settings_effects_quality = 2
 
 
 func has_save_file() -> bool:
@@ -104,7 +158,19 @@ func save_game() -> bool:
 		"settings_music_volume": settings_music_volume,
 		"settings_target_fps": settings_target_fps,
 		"settings_shadows_enabled": settings_shadows_enabled,
-		"settings_camera_sensitivity": settings_camera_sensitivity
+		"settings_camera_sensitivity": settings_camera_sensitivity,
+		"settings_graphics_preset": settings_graphics_preset,
+		"settings_render_scale": settings_render_scale,
+		"settings_shadow_quality": settings_shadow_quality,
+		"settings_shadow_distance": settings_shadow_distance,
+		"settings_ao_enabled": settings_ao_enabled,
+		"settings_aa_mode": settings_aa_mode,
+		"settings_texture_quality": settings_texture_quality,
+		"settings_foliage_density": settings_foliage_density,
+		"settings_particle_quality": settings_particle_quality,
+		"settings_view_distance": settings_view_distance,
+		"settings_effects_quality": settings_effects_quality,
+		"settings_adaptive_perf": settings_adaptive_perf
 	}
 
 	var json_string := JSON.stringify(save_data, "\t")
@@ -183,9 +249,21 @@ func load_game() -> bool:
 	settings_master_volume = float(data.get("settings_master_volume", 1.0))
 	settings_sfx_volume = float(data.get("settings_sfx_volume", 1.0))
 	settings_music_volume = float(data.get("settings_music_volume", 0.8))
-	settings_target_fps = int(data.get("settings_target_fps", 60))
+	settings_target_fps = int(data.get("settings_target_fps", 45 if OS.get_name() == "Android" else 60))
 	settings_shadows_enabled = bool(data.get("settings_shadows_enabled", true))
 	settings_camera_sensitivity = float(data.get("settings_camera_sensitivity", 1.0))
+	settings_graphics_preset = str(data.get("settings_graphics_preset", "balanced" if OS.get_name() == "Android" else "performance"))
+	settings_render_scale = float(data.get("settings_render_scale", 0.85 if OS.get_name() == "Android" else 1.0))
+	settings_shadow_quality = clampi(int(data.get("settings_shadow_quality", 2 if OS.get_name() == "Android" else 3)), 0, 3)
+	settings_shadow_distance = clampf(float(data.get("settings_shadow_distance", 85.0 if OS.get_name() == "Android" else 125.0)), 40.0, 160.0)
+	settings_ao_enabled = bool(data.get("settings_ao_enabled", false))
+	settings_aa_mode = clampi(int(data.get("settings_aa_mode", 0 if OS.get_name() == "Android" else 1)), 0, 1)
+	settings_texture_quality = clampi(int(data.get("settings_texture_quality", 1 if OS.get_name() == "Android" else 2)), 0, 2)
+	settings_foliage_density = clampi(int(data.get("settings_foliage_density", 1 if OS.get_name() == "Android" else 2)), 0, 2)
+	settings_particle_quality = clampi(int(data.get("settings_particle_quality", 1 if OS.get_name() == "Android" else 2)), 0, 2)
+	settings_view_distance = clampf(float(data.get("settings_view_distance", 180.0 if OS.get_name() == "Android" else 240.0)), 100.0, 260.0)
+	settings_effects_quality = clampi(int(data.get("settings_effects_quality", 1 if OS.get_name() == "Android" else 2)), 0, 2)
+	settings_adaptive_perf = bool(data.get("settings_adaptive_perf", true))
 
 	data_loaded.emit()
 	print("SaveManager: Game loaded successfully. Level: ", level, " Coins: ", coins)

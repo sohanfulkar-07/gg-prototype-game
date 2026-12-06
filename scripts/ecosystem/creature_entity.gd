@@ -153,6 +153,7 @@ func _build_world_health_bar(bar_y: float) -> void:
 	_hp_bar_root.add_child(name_lbl)
 
 	var bg_mi := MeshInstance3D.new()
+	bg_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var bg_box := BoxMesh.new()
 	bg_box.size = Vector3(0.88, 0.08, 0.02)
 	var bg_mat := StandardMaterial3D.new()
@@ -164,6 +165,7 @@ func _build_world_health_bar(bar_y: float) -> void:
 	_hp_bar_root.add_child(bg_mi)
 
 	_hp_fill_mesh = MeshInstance3D.new()
+	_hp_fill_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var fill_box := BoxMesh.new()
 	fill_box.size = Vector3(0.84, 0.055, 0.024)
 	var fill_mat := StandardMaterial3D.new()
@@ -192,13 +194,24 @@ func _physics_process(delta: float) -> void:
 	if _player_ref != null:
 		dist_to_player = global_position.distance_to(_player_ref.global_position)
 
-	# Mobile distance optimization: throttle distant creatures
-	if not is_town_critter and dist_to_player > 110.0 and current_state != State.DEATH:
-		_ai_throttle_timer += delta
-		if _ai_throttle_timer < 0.45:
+	# Tiered mobile distance optimization: sleep & cull animations on distant wildlife
+	if not is_town_critter and current_state != State.DEATH:
+		if dist_to_player > 135.0:
+			_ai_throttle_timer += delta
+			if _ai_throttle_timer < 1.25:
+				return
+			_ai_throttle_timer = 0.0
+			if not is_on_floor():
+				velocity.y -= 14.0 * 1.25
+				move_and_slide()
+			_update_hp_bar_visibility(dist_to_player)
 			return
-		delta = _ai_throttle_timer
-		_ai_throttle_timer = 0.0
+		elif dist_to_player > 55.0:
+			_ai_throttle_timer += delta
+			if _ai_throttle_timer < 0.25:
+				return
+			delta = _ai_throttle_timer
+			_ai_throttle_timer = 0.0
 
 	if not is_on_floor():
 		velocity.y -= 14.0 * delta
