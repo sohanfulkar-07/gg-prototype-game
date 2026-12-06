@@ -52,7 +52,20 @@ var _walk_cycle_time: float = 0.0
 func _ready() -> void:
 	add_to_group("enemy")
 	current_hp = max_hp
-	
+
+	var tier := "basic"
+	if max_hp >= 75:
+		tier = "elite"
+	elif max_hp >= 40:
+		tier = "strong"
+	var upgraded_body := CharacterRigBuilder.upgrade_enemy_rig(self, tier)
+	if upgraded_body != null:
+		body_mesh = upgraded_body
+	left_leg = get_node_or_null("Visuals/LeftLeg")
+	right_leg = get_node_or_null("Visuals/RightLeg")
+	left_arm = get_node_or_null("Visuals/LeftArm")
+	right_arm = get_node_or_null("Visuals/RightArm")
+
 	if body_mesh != null:
 		_original_material = body_mesh.get_surface_override_material(0)
 		if _original_material == null and body_mesh.mesh != null:

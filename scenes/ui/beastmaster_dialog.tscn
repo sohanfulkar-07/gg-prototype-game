@@ -1,0 +1,125 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/beastmaster_dialog.gd" id="1_bm_script"]
+
+[node name="BeastmasterDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bm_script")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.024, 0.035, 0.86)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(960, 580)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Card/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+text = "THE BEASTMASTER — HUNTER & CRAFTSMAN"
+
+[node name="CoinsLabel" type="Label" parent="Center/Card/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.55, 1)
+theme_override_font_sizes/font_size = 15
+text = "10 Coins • Lv.1"
+
+[node name="BtnClose" type="Button" parent="Center/Card/Margin/VBox/Header"]
+custom_minimum_size = Vector2(92, 38)
+layout_mode = 2
+focus_mode = 2
+text = "CLOSE"
+
+[node name="Tabs" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabSell" type="Button" parent="Center/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "SELL MATERIALS"
+
+[node name="TabCraft" type="Button" parent="Center/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "CRAFT GEAR & UPGRADES"
+
+[node name="TabQuests" type="Button" parent="Center/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "HUNTING QUESTS & TRACKER"
+
+[node name="SellAllBar" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="Center/Card/Margin/VBox/SellAllBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.78, 0.84, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "Sell harvested creature hides, horns & fangs for Gold (Crafted gear is protected)."
+
+[node name="BtnSellAll" type="Button" parent="Center/Card/Margin/VBox/SellAllBar"]
+custom_minimum_size = Vector2(230, 40)
+layout_mode = 2
+focus_mode = 2
+text = "SELL ALL ELIGIBLE"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ListBox" type="VBoxContainer" parent="Center/Card/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="StatusLabel" type="Label" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Welcome, hunter!"
+horizontal_alignment = 1

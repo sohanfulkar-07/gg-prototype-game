@@ -68,6 +68,17 @@ var can_move: bool = true
 var _trauma: float = 0.0
 var _shake_time: float = 0.0
 var _anim_time: float = 0.0
+var _hit_stop_token: int = 0
+var _torso_pivot: Node3D = null
+var _head_pivot: Node3D = null
+var _was_on_floor: bool = true
+var _prev_visual_yaw: float = 0.0
+var _land_squash: float = 0.0
+var _hurt_recoil: float = 0.0
+var _is_dead: bool = false
+var _dodge_cooldown: float = 0.0
+var _dodge_invuln_timer: float = 0.0
+var _combat_stance_timer: float = 0.0
 
 # Skill cooldowns
 var skill_1_cooldown: float = 0.0 # Fire Attack (3.0s)
@@ -107,19 +118,31 @@ func _ready() -> void:
 
 	# Listen to inventory / weapon updates
 	if GameManager != null:
-		GameManager.inventory_updated.connect(update_weapon_visuals)
+		GameManager.inventory_updated.connect(func():
+			update_weapon_visuals()
+			sync_from_save()
+		)
+
+	if visuals != null:
+		CharacterRigBuilder.upgrade_player_visuals(visuals)
+		_torso_pivot = visuals.get_node_or_null("TorsoPivot")
+		_head_pivot = visuals.get_node_or_null("TorsoPivot/HeadPivot")
+		_prev_visual_yaw = visuals.rotation.y
 
 	update_weapon_visuals()
 
 
 func sync_from_save() -> void:
+	var bonus_hp: int = GameManager.get_bonus_max_hp() if (GameManager != null and GameManager.has_method("get_bonus_max_hp")) else 0
+	var bonus_spd: float = GameManager.get_bonus_speed() if (GameManager != null and GameManager.has_method("get_bonus_speed")) else 0.0
 	if SaveManager != null:
-		max_hp = SaveManager.max_hp
-		current_hp = SaveManager.current_hp
+		max_hp = SaveManager.max_hp + bonus_hp
+		current_hp = mini(max_hp, SaveManager.current_hp)
 		level = SaveManager.level
 		current_xp = SaveManager.current_xp
 		xp_to_next_level = SaveManager.xp_to_next
 		coins = SaveManager.coins
+	move_speed = 6.0 + bonus_spd
 	health_changed.emit(current_hp, max_hp)
 	coins_changed.emit(coins)
 
@@ -136,16 +159,18 @@ func update_weapon_visuals() -> void:
 		if blade_mesh != null:
 			var mat = StandardMaterial3D.new()
 			if weapon_id == "advanced_sword":
-				mat.albedo_color = Color(1.0, 0.85, 0.25, 1.0) # Golden Blade
-				mat.metallic = 0.95
-				mat.roughness = 0.15
+				mat.albedo_color = Color(0.64, 0.48, 0.14, 1.0) # Golden Runic Blade
+				mat.metallic = 0.56
+				mat.metallic_specular = 0.48
+				mat.roughness = 0.34
 				mat.emission_enabled = true
-				mat.emission = Color(1.0, 0.8, 0.2, 1.0)
-				mat.emission_energy_multiplier = 0.4
+				mat.emission = Color(0.75, 0.54, 0.14, 1.0)
+				mat.emission_energy_multiplier = 0.18
 			else:
-				mat.albedo_color = Color(0.9, 0.93, 0.96, 1.0) # Steel Blade
-				mat.metallic = 0.85
-				mat.roughness = 0.2
+				mat.albedo_color = Color(0.40, 0.44, 0.50, 1.0) # Brushed Forged Steel
+				mat.metallic = 0.56
+				mat.metallic_specular = 0.45
+				mat.roughness = 0.36
 			blade_mesh.set_surface_override_material(0, mat)
 
 
@@ -195,64 +220,103 @@ func _physics_process(delta: float) -> void:
 		floor_snap_length = 0.5
 
 
-## Procedural realistic adventurer animation: walking strides, arm swing, and subtle breathing
+## Procedural hero animation: Idle, Walk/Run blend, Turn bank, Jump/Landing, Hurt recoil, and Death
 func _process_procedural_animation(delta: float) -> void:
 	if visuals == null:
 		return
 
+	if _is_dead:
+		visuals.rotation.x = lerpf(visuals.rotation.x, -1.32, 7.0 * delta)
+		visuals.position.y = lerpf(visuals.position.y, 0.16, 7.0 * delta)
+		return
+
+	var on_floor := is_on_floor()
+	if not _was_on_floor and on_floor:
+		_land_squash = 1.0
+	_was_on_floor = on_floor
+
+	if _land_squash > 0.0:
+		_land_squash = maxf(0.0, _land_squash - delta * 5.8)
+	if _hurt_recoil > 0.0:
+		_hurt_recoil = maxf(0.0, _hurt_recoil - delta * 6.0)
+
+	# Turning angular velocity leans torso smoothly into turns
+	var yaw_delta := wrapf(visuals.rotation.y - _prev_visual_yaw, -PI, PI)
+	_prev_visual_yaw = visuals.rotation.y
+	var turn_bank := clampf(yaw_delta / maxf(delta, 0.005) * 0.028, -0.16, 0.16)
+
 	var is_attacking: bool = combat != null and combat.get("is_attacking") == true
-	if is_attacking:
-		return
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var speed_t := clampf(horizontal_speed / maxf(move_speed, 0.1), 0.0, 1.0)
 
-	if not is_on_floor():
+	if not on_floor:
 		visuals.position.y = 0.0
-		if left_leg != null:
-			left_leg.rotation.x = 0.35
-		if right_leg != null:
-			right_leg.rotation.x = -0.2
-		if left_arm != null:
-			left_arm.rotation.x = -0.4
-		if right_arm != null:
-			right_arm.rotation.x = -0.25
+		if not is_attacking:
+			if left_leg != null:
+				left_leg.rotation.x = lerpf(left_leg.rotation.x, 0.44, 10.0 * delta)
+			if right_leg != null:
+				right_leg.rotation.x = lerpf(right_leg.rotation.x, -0.28, 10.0 * delta)
+			if left_arm != null:
+				left_arm.rotation.x = lerpf(left_arm.rotation.x, 0.52, 10.0 * delta)
+				left_arm.rotation.z = lerpf(left_arm.rotation.z, -0.22, 10.0 * delta)
+			if right_arm != null:
+				right_arm.rotation.x = lerpf(right_arm.rotation.x, 0.34, 10.0 * delta)
+			if _torso_pivot != null:
+				_torso_pivot.rotation.x = lerpf(_torso_pivot.rotation.x, -0.12 if velocity.y > 0.0 else 0.08, 8.0 * delta)
 		return
 
-	var horizontal_speed = Vector2(velocity.x, velocity.z).length()
 	if horizontal_speed > 0.3:
-		_anim_time += delta * 11.0
-		# Grounded subtle vertical step bob
-		visuals.position.y = abs(sin(_anim_time)) * 0.025
-		visuals.rotation.z = sin(_anim_time * 0.5) * 0.02
+		_anim_time += delta * lerpf(8.5, 12.0, speed_t)
+		var leg_amp := lerpf(0.34, 0.54, speed_t)
+		var leg_angle := sin(_anim_time) * leg_amp
+
+		visuals.position.y = absf(sin(_anim_time)) * (0.028 * speed_t) - _land_squash * 0.06
+		visuals.rotation.z = lerpf(visuals.rotation.z, sin(_anim_time * 0.5) * 0.025 + turn_bank, 10.0 * delta)
 		visuals.scale = Vector3.ONE
 
-		# Alternating leg strides
-		var leg_angle = sin(_anim_time) * 0.42
 		if left_leg != null:
 			left_leg.rotation.x = -leg_angle
 		if right_leg != null:
 			right_leg.rotation.x = leg_angle
 
-		# Counter arm swings
-		var arm_angle = sin(_anim_time) * 0.32
-		if left_arm != null:
-			left_arm.rotation.x = arm_angle
-		if right_arm != null:
-			right_arm.rotation.x = -arm_angle * 0.6 # Reduced right arm swing since holding sword
+		if not is_attacking:
+			var arm_angle := sin(_anim_time) * lerpf(0.28, 0.48, speed_t)
+			if left_arm != null:
+				left_arm.rotation.x = arm_angle
+				left_arm.rotation.z = lerpf(left_arm.rotation.z, -0.06, 8.0 * delta)
+			if right_arm != null:
+				right_arm.rotation.x = 0.28 - arm_angle * 0.40
+			if _torso_pivot != null:
+				_torso_pivot.rotation.x = lerpf(_torso_pivot.rotation.x, -0.13 * speed_t + _hurt_recoil * 0.35, 10.0 * delta)
+				_torso_pivot.rotation.y = lerpf(_torso_pivot.rotation.y, -sin(_anim_time) * 0.08 * speed_t, 10.0 * delta)
+			if _head_pivot != null:
+				_head_pivot.rotation.x = lerpf(_head_pivot.rotation.x, 0.09 * speed_t, 10.0 * delta)
 	else:
-		_anim_time += delta * 2.8
-		# Gentle idle breathing without cartoonish stretching
-		visuals.position.y = sin(_anim_time) * 0.01
+		_anim_time += delta * 2.4
+		visuals.position.y = sin(_anim_time) * 0.008 - _land_squash * 0.055
 		visuals.scale = Vector3.ONE
-		visuals.rotation.z = 0.0
+		visuals.rotation.z = lerpf(visuals.rotation.z, turn_bank * 0.5, 10.0 * delta)
 
-		# Relax limbs to resting position
 		if left_leg != null:
 			left_leg.rotation.x = lerp_angle(left_leg.rotation.x, 0.0, 10.0 * delta)
 		if right_leg != null:
 			right_leg.rotation.x = lerp_angle(right_leg.rotation.x, 0.0, 10.0 * delta)
-		if left_arm != null:
-			left_arm.rotation.x = lerp_angle(left_arm.rotation.x, 0.0, 10.0 * delta)
-		if right_arm != null:
-			right_arm.rotation.x = lerp_angle(right_arm.rotation.x, 0.0, 10.0 * delta)
+
+		if not is_attacking:
+			var stance_t := clampf(_combat_stance_timer, 0.0, 1.0)
+			if left_arm != null:
+				left_arm.rotation.x = lerp_angle(left_arm.rotation.x, 0.06 + sin(_anim_time) * 0.03 + stance_t * 0.24, 9.0 * delta)
+				left_arm.rotation.z = lerpf(left_arm.rotation.z, -0.06 - stance_t * 0.10, 8.0 * delta)
+			if right_arm != null:
+				right_arm.rotation.x = lerp_angle(right_arm.rotation.x, 0.28 + sin(_anim_time) * 0.025 + stance_t * 0.28, 9.0 * delta)
+				right_arm.rotation.y = lerp_angle(right_arm.rotation.y, stance_t * -0.18, 9.0 * delta)
+				right_arm.rotation.z = lerp_angle(right_arm.rotation.z, 0.04, 9.0 * delta)
+			if _torso_pivot != null:
+				_torso_pivot.position.y = 0.92 + sin(_anim_time) * 0.008 - stance_t * 0.04
+				_torso_pivot.rotation.x = lerpf(_torso_pivot.rotation.x, _hurt_recoil * 0.38 - stance_t * 0.10, 10.0 * delta)
+				_torso_pivot.rotation.y = lerpf(_torso_pivot.rotation.y, stance_t * 0.22, 9.0 * delta)
+			if _head_pivot != null:
+				_head_pivot.rotation.x = lerpf(_head_pivot.rotation.x, -0.03 * sin(_anim_time * 0.5), 8.0 * delta)
 
 
 ## Triggers smooth trauma-based camera shake
@@ -275,10 +339,13 @@ func _process_camera_shake(delta: float) -> void:
 
 ## Micro hit-stop freeze frame for impactful weapon strikes
 func trigger_hit_stop(duration: float = 0.05) -> void:
+	_hit_stop_token += 1
+	var my_token := _hit_stop_token
 	Engine.time_scale = 0.05
 	var timer = get_tree().create_timer(duration * 0.05, true, false, true)
 	timer.timeout.connect(func():
-		Engine.time_scale = 1.0
+		if _hit_stop_token == my_token:
+			Engine.time_scale = 1.0
 	)
 
 
@@ -289,6 +356,14 @@ func _update_skill_cooldowns(delta: float) -> void:
 		skill_2_cooldown = max(0.0, skill_2_cooldown - delta)
 	if skill_3_cooldown > 0.0:
 		skill_3_cooldown = max(0.0, skill_3_cooldown - delta)
+	if _dodge_cooldown > 0.0:
+		_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
+	if _dodge_invuln_timer > 0.0:
+		_dodge_invuln_timer = maxf(0.0, _dodge_invuln_timer - delta)
+		if _dodge_invuln_timer <= 0.0:
+			is_invulnerable = false
+	if _combat_stance_timer > 0.0:
+		_combat_stance_timer = maxf(0.0, _combat_stance_timer - delta)
 
 
 func set_mobile_move(dir: Vector2) -> void:
@@ -319,6 +394,10 @@ func _handle_input() -> void:
 	# Jump input (Spacebar or jump action)
 	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept"):
 		perform_jump()
+
+	# Dodge Roll / Shadow Step input (Shift or C)
+	if Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_C):
+		perform_dodge()
 
 	# Keyboard hotkeys for Skills & Potion & Interaction
 	if Input.is_action_just_pressed("skill_1") or Input.is_key_pressed(KEY_1):
@@ -490,6 +569,8 @@ func _cast_power_strike() -> void:
 	skill_used.emit(3)
 	if SoundManager != null:
 		SoundManager.play_skill_power()
+	if combat != null and combat.has_method("trigger_power_strike_vfx"):
+		combat.trigger_power_strike_vfx()
 
 	# Spin jump animation
 	if visuals != null:
@@ -500,6 +581,7 @@ func _cast_power_strike() -> void:
 
 	# Area damage to nearby enemies
 	get_tree().create_timer(0.2).timeout.connect(func():
+		trigger_camera_shake(0.32)
 		var enemies = get_tree().get_nodes_in_group("enemy")
 		for enemy in enemies:
 			if enemy is Node3D and is_instance_valid(enemy):
@@ -508,6 +590,8 @@ func _cast_power_strike() -> void:
 					var knock = (enemy.global_position - global_position).normalized() * 8.0
 					knock.y = 0.0
 					enemy.take_damage(35, knock)
+					if combat != null and combat.has_method("trigger_skill_hit_vfx"):
+						combat.trigger_skill_hit_vfx(enemy, knock)
 	)
 
 
@@ -521,7 +605,40 @@ func trigger_interaction() -> void:
 
 
 func _on_attack_started(attack_name: String, _combo_step: int) -> void:
+	_combat_stance_timer = 2.6
 	attack_performed.emit(attack_name)
+
+
+func perform_dodge() -> void:
+	if not can_move or _is_dead or _dodge_cooldown > 0.0:
+		return
+	_dodge_cooldown = 0.65
+	_dodge_invuln_timer = 0.30
+	is_invulnerable = true
+	_combat_stance_timer = 2.0
+	if SoundManager != null:
+		SoundManager.play_dodge()
+
+	var dodge_dir := -visuals.global_transform.basis.z if visuals != null else -global_transform.basis.z
+	if _input_direction.length_squared() > 0.05 and camera_pivot != null:
+		var cb := camera_pivot.global_transform.basis
+		var cf := Vector3(-cb.z.x, 0.0, -cb.z.z).normalized()
+		var cr := Vector3(cb.x.x, 0.0, cb.x.z).normalized()
+		var desired := (cf * (-_input_direction.y) + cr * _input_direction.x).normalized()
+		if desired.length_squared() > 0.05:
+			dodge_dir = desired
+			if visuals != null:
+				visuals.rotation.y = atan2(-dodge_dir.x, -dodge_dir.z)
+
+	velocity.x = dodge_dir.x * 13.5
+	velocity.z = dodge_dir.z * 13.5
+
+	if visuals != null:
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(visuals, "scale", Vector3(0.88, 0.78, 1.18), 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(visuals, "rotation:x", -0.35, 0.11)
+		tw.chain().tween_property(visuals, "scale", Vector3.ONE, 0.15)
+		tw.parallel().tween_property(visuals, "rotation:x", 0.0, 0.15)
 
 
 func _on_attack_finished(_attack_name: String, _combo_step: int) -> void:
@@ -532,17 +649,20 @@ func take_damage(amount: int) -> void:
 	if is_invulnerable:
 		return
 
-	current_hp = max(0, current_hp - amount)
+	var defense: int = GameManager.get_bonus_defense() if (GameManager != null and GameManager.has_method("get_bonus_defense")) else 0
+	var reduced: int = maxi(1, amount - defense)
+	current_hp = max(0, current_hp - reduced)
 	if SaveManager != null:
 		SaveManager.current_hp = current_hp
 	health_changed.emit(current_hp, max_hp)
 	if SoundManager != null:
 		SoundManager.play_hit()
 
+	_hurt_recoil = 1.0
 	if visuals != null:
 		var tween = create_tween()
-		tween.tween_property(visuals, "scale", Vector3(1.2, 0.8, 1.2), 0.08)
-		tween.tween_property(visuals, "scale", Vector3(1.0, 1.0, 1.0), 0.08)
+		tween.tween_property(visuals, "scale", Vector3(1.06, 0.94, 1.06), 0.07)
+		tween.tween_property(visuals, "scale", Vector3(1.0, 1.0, 1.0), 0.10)
 
 	if current_hp <= 0:
 		die()
@@ -556,6 +676,9 @@ func heal(amount: int) -> void:
 
 
 func die() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
 	died.emit()
 	can_move = false
 	# Respawn in town after brief delay

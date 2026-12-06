@@ -1,0 +1,61 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/modes/zombie_wasteland_arena.gd" id="1_arena_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player_scene"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="3_ui_scene"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_wasteland"]
+sky_top_color = Color(0.20, 0.24, 0.35, 1)
+sky_horizon_color = Color(0.86, 0.56, 0.30, 1)
+sky_curve = 0.16
+ground_bottom_color = Color(0.18, 0.13, 0.09, 1)
+ground_horizon_color = Color(0.64, 0.42, 0.25, 1)
+ground_curve = 0.12
+sun_angle_max = 30.0
+sun_curve = 0.18
+
+[sub_resource type="Sky" id="Sky_wasteland"]
+sky_material = SubResource("ProceduralSkyMaterial_wasteland")
+
+[sub_resource type="Environment" id="Environment_wasteland"]
+background_mode = 2
+sky = SubResource("Sky_wasteland")
+ambient_light_source = 3
+ambient_light_color = Color(0.32, 0.26, 0.22, 1)
+ambient_light_sky_contribution = 0.48
+ambient_light_energy = 0.68
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 1.12
+glow_enabled = true
+glow_intensity = 0.38
+glow_bloom = 0.12
+glow_hdr_threshold = 1.05
+glow_hdr_scale = 1.25
+fog_enabled = true
+fog_light_color = Color(0.68, 0.48, 0.34, 1)
+fog_density = 0.0048
+fog_aerial_perspective = 0.65
+fog_sky_affect = 0.34
+
+[node name="ZombieWastelandArena" type="Node3D"]
+script = ExtResource("1_arena_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_wasteland")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 24, 16)
+light_color = Color(1.0, 0.86, 0.66, 1)
+light_energy = 1.55
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("2_player_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 14.8)
+
+[node name="GameUI" parent="." instance=ExtResource("3_ui_scene")]
+
+[node name="SniperScopeCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 4.45, 13.8)
+fov = 22.0
+far = 260.0

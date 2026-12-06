@@ -70,34 +70,38 @@ func _process(delta: float) -> void:
 		_generate_ambience_music_frames()
 
 
-## Procedurally generates layered fantasy wind ambience and gentle harp chord swells
+## Procedurally generates feudal pentatonic bamboo-flute wind swells, plucked koto notes, and taiko pulse
 func _generate_ambience_music_frames() -> void:
 	var available = _music_playback.get_frames_available()
 	if available <= 0:
 		return
-	
+
 	var to_write = min(available, 1024)
-	
-	# Fantasy chord root progression: D minor (D3 -> F3 -> A3 -> C4)
-	# Frequencies: 146.83, 174.61, 220.00, 261.63, 293.66, 349.23
-	var chord_notes = [146.83, 220.0, 261.63, 349.23, 440.0]
-	
+	# Japanese Hirajoshi/In pentatonic scale over D: D3, E3, F3, A3, Bb3, D4, F4, A4
+	var scale_notes := [146.83, 174.61, 220.0, 233.08, 293.66, 349.23, 220.0, 164.81]
+
 	for _i in range(to_write):
 		_music_time += 1.0 / _sample_rate
-		
-		# Atmospheric filtered wind noise
-		var wind_noise = randf_range(-0.18, 0.18)
-		var wind_swell = (sin(_music_time * 0.45) * 0.5 + 0.5) * (cos(_music_time * 0.22) * 0.3 + 0.7)
-		var wind_sample = wind_noise * wind_swell * 0.28
-		
-		# Gentle ethereal pad chords (slow beating harmonics)
-		var note_idx = int(_music_time * 0.35) % chord_notes.size()
-		var target_freq = chord_notes[note_idx]
-		var harmonic_1 = sin(_music_time * target_freq * TAU) * 0.08
-		var harmonic_2 = sin(_music_time * target_freq * 1.5 * TAU) * 0.04
-		var drone = sin(_music_time * 73.42 * TAU) * 0.06 # Deep warm bass drone
-		
-		var sample_total = wind_sample + (harmonic_1 + harmonic_2 + drone) * 0.55
+
+		# Soft forest breeze over eaves
+		var wind_noise := randf_range(-0.15, 0.15)
+		var wind_swell := (sin(_music_time * 0.42) * 0.5 + 0.5) * (cos(_music_time * 0.19) * 0.3 + 0.7)
+		var wind_sample := wind_noise * wind_swell * 0.24
+
+		# Plucked Koto-like pentatonic phrase every 1.45s
+		var phrase_len := 1.45
+		var local_t := fmod(_music_time, phrase_len)
+		var note_idx := int(_music_time / phrase_len) % scale_notes.size()
+		var freq: float = scale_notes[note_idx]
+		var pluck_env := exp(-local_t * 3.2)
+		var koto := (sin(_music_time * freq * TAU) * 0.11 + sin(_music_time * freq * 2.0 * TAU) * 0.045) * pluck_env
+
+		# Breathy Shakuhachi flute fifth swell & warm Taiko bass pulse
+		var flute_swell := (sin(_music_time * 0.7) * 0.5 + 0.5)
+		var flute := sin(_music_time * (freq * 1.5) * TAU) * 0.045 * flute_swell
+		var taiko := sin(_music_time * 73.42 * TAU) * (0.055 + 0.025 * exp(-fmod(_music_time, 2.9) * 5.0))
+
+		var sample_total := wind_sample + koto + flute + taiko
 		_music_playback.push_frame(Vector2(sample_total, sample_total))
 
 
@@ -157,6 +161,11 @@ func play_title_reveal() -> void:
 
 func play_wind_whoosh() -> void:
 	play_sweep(400.0, 120.0, 0.35, "noise")
+
+
+func play_dodge() -> void:
+	play_sweep(560.0, 165.0, 0.16, "noise")
+	play_sweep(310.0, 190.0, 0.10, "sine")
 
 
 # ==========================================
@@ -222,12 +231,39 @@ func play_sweep(start_freq: float, end_freq: float, duration: float, type: Strin
 		_playback.push_frame(Vector2(sample, sample))
 
 
-func play_sword_swing() -> void:
-	play_sweep(650.0, 180.0, 0.09, "noise")
+func play_sword_swing(combo_idx: int = 0) -> void:
+	match combo_idx:
+		0:
+			play_sweep(740.0, 210.0, 0.085, "noise")
+		1:
+			play_sweep(860.0, 170.0, 0.095, "noise")
+		2:
+			play_sweep(680.0, 260.0, 0.14, "noise")
+			if get_tree() != null:
+				get_tree().create_timer(0.05).timeout.connect(func():
+					play_sweep(920.0, 340.0, 0.10, "sine")
+				)
+		_:
+			play_sweep(460.0, 95.0, 0.17, "noise")
+			play_sweep(210.0, 75.0, 0.16, "triangle")
+
+
+func play_sword_impact(is_heavy: bool = false, combo_idx: int = 0) -> void:
+	if is_heavy:
+		play_sweep(260.0, 52.0, 0.18, "triangle")
+		play_tone(740.0, 0.09, "sine", true)
+	elif combo_idx == 2:
+		play_sweep(340.0, 85.0, 0.14, "triangle")
+		play_tone(620.0, 0.07, "sine", true)
+		play_tone(1240.0, 0.045, "sine", true)
+	else:
+		play_sweep(380.0, 105.0, 0.10, "triangle")
+		play_tone(1080.0, 0.04, "sine", true)
 
 
 func play_hit() -> void:
 	play_sweep(280.0, 60.0, 0.12, "triangle")
+	play_tone(880.0, 0.05, "sine", true)
 
 
 func play_coin() -> void:
@@ -278,3 +314,42 @@ func play_skill_dash() -> void:
 
 func play_skill_power() -> void:
 	play_sweep(240.0, 50.0, 0.32, "triangle")
+	play_tone(523.25, 0.14, "sine", true)
+
+
+func play_rain_chime() -> void:
+	# Soft temple wind-chime accent in Hirajoshi pentatonic scale
+	play_tone(1046.50, 0.16, "sine", true)
+	get_tree().create_timer(0.09).timeout.connect(func():
+		play_tone(1174.66, 0.18, "sine", true)
+	)
+
+
+func play_sniper_shot() -> void:
+	play_sweep(980.0, 75.0, 0.22, "noise")
+	play_sweep(310.0, 65.0, 0.16, "triangle")
+
+
+func play_headshot_crit() -> void:
+	play_tone(1318.51, 0.08, "sine", true)
+	play_sweep(420.0, 120.0, 0.11, "triangle")
+	get_tree().create_timer(0.06).timeout.connect(func():
+		play_tone(1760.0, 0.14, "sine", true)
+	)
+
+
+func play_explosion() -> void:
+	play_sweep(170.0, 28.0, 0.45, "noise")
+	play_sweep(125.0, 32.0, 0.40, "triangle")
+
+
+func play_reload() -> void:
+	play_tone(640.0, 0.04, "square", true)
+	get_tree().create_timer(0.08).timeout.connect(func():
+		play_tone(880.0, 0.05, "square", true)
+	)
+
+
+func play_shock_bolt() -> void:
+	play_sweep(1400.0, 320.0, 0.18, "square")
+	play_tone(1108.73, 0.12, "sine", true)

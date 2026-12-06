@@ -1,50 +1,103 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_leaf"]
+albedo_color = Color(0.18, 0.42, 0.16, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_leaf"]
+material = SubResource("StandardMaterial3D_leaf")
+size = Vector3(0.08, 0.02, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stem"]
+albedo_color = Color(0.22, 0.48, 0.20, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stem"]
+material = SubResource("StandardMaterial3D_stem")
+top_radius = 0.012
+bottom_radius = 0.016
+height = 0.16
+radial_segments = 5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_red_flower"]
 albedo_color = Color(0.92, 0.25, 0.25, 1)
-roughness = 0.5
+roughness = 0.55
 
-[sub_resource type="SphereMesh" id="SphereMesh_petal_red"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_petal_red"]
 material = SubResource("StandardMaterial3D_red_flower")
-radius = 0.08
-height = 0.12
+top_radius = 0.07
+bottom_radius = 0.02
+height = 0.045
+radial_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yellow_flower"]
 albedo_color = Color(1.0, 0.85, 0.2, 1)
-roughness = 0.5
+roughness = 0.55
 
-[sub_resource type="SphereMesh" id="SphereMesh_petal_yellow"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_petal_yellow"]
 material = SubResource("StandardMaterial3D_yellow_flower")
-radius = 0.08
-height = 0.12
+top_radius = 0.075
+bottom_radius = 0.02
+height = 0.045
+radial_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blue_flower"]
-albedo_color = Color(0.25, 0.55, 0.95, 1)
-roughness = 0.5
+albedo_color = Color(0.30, 0.62, 0.96, 1)
+roughness = 0.55
 
-[sub_resource type="SphereMesh" id="SphereMesh_petal_blue"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_petal_blue"]
 material = SubResource("StandardMaterial3D_blue_flower")
-radius = 0.08
-height = 0.12
+top_radius = 0.068
+bottom_radius = 0.02
+height = 0.045
+radial_segments = 6
 
 [node name="FlowerPatch" type="Node3D"]
 
-[node name="Flower1" type="MeshInstance3D" parent="."]
+[node name="Leaf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.90, 0.15, -0.40, -0.15, 0.98, 0.05, 0.40, 0.02, 0.91, -0.18, 0.04, -0.12)
+mesh = SubResource("BoxMesh_leaf")
+
+[node name="Leaf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.70, -0.15, 0.69, 0.12, 0.98, 0.10, -0.70, 0.01, 0.71, 0.14, 0.04, 0.12)
+mesh = SubResource("BoxMesh_leaf")
+
+[node name="Stem1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.08, -0.15)
-mesh = SubResource("SphereMesh_petal_red")
+mesh = SubResource("CylinderMesh_stem")
+
+[node name="Flower1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.17, -0.15)
+mesh = SubResource("CylinderMesh_petal_red")
+
+[node name="Stem2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.09, -0.2)
+mesh = SubResource("CylinderMesh_stem")
 
 [node name="Flower2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.09, -0.2)
-mesh = SubResource("SphereMesh_petal_yellow")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.18, -0.2)
+mesh = SubResource("CylinderMesh_petal_yellow")
+
+[node name="Stem3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, 0.15)
+mesh = SubResource("CylinderMesh_stem")
 
 [node name="Flower3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, 0.15)
-mesh = SubResource("SphereMesh_petal_blue")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.19, 0.15)
+mesh = SubResource("CylinderMesh_petal_blue")
+
+[node name="Stem4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.07, 0.18)
+mesh = SubResource("CylinderMesh_stem")
 
 [node name="Flower4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.07, 0.18)
-mesh = SubResource("SphereMesh_petal_yellow")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.16, 0.18)
+mesh = SubResource("CylinderMesh_petal_yellow")
+
+[node name="Stem5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.08, 0.12)
+mesh = SubResource("CylinderMesh_stem")
 
 [node name="Flower5" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.08, 0.12)
-mesh = SubResource("SphereMesh_petal_red")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.17, 0.12)
+mesh = SubResource("CylinderMesh_petal_red")

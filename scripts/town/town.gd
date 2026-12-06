@@ -15,10 +15,14 @@ signal save_point_interacted
 @onready var save_area: Area3D = get_node_or_null("SavePoint/Area3D")
 @onready var save_label: Label3D = get_node_or_null("SavePoint/Label3D")
 
+const BeastmasterDialogScene := preload("res://scenes/ui/beastmaster_dialog.tscn")
+
 var _near_gate: bool = false
 var _near_save: bool = false
 var _current_shop: String = ""
 var _current_npc: String = ""
+var _wildlife_manager: WildlifeManager = null
+var _beastmaster_dialog: Control = null
 
 
 func _ready() -> void:
@@ -32,9 +36,65 @@ func _ready() -> void:
 	_setup_triggers()
 	_update_gate_label()
 	_update_hud_objective()
+	TownEnvAssets.enhance_town_scene(self)
+	_upgrade_town_npcs()
+	_setup_open_world_ecosystem()
 
 	if player != null:
 		player.interact_requested.connect(_trigger_current_interaction)
+
+
+func _setup_open_world_ecosystem() -> void:
+	if BeastmasterDialogScene != null:
+		var modal_layer := CanvasLayer.new()
+		modal_layer.name = "BeastmasterModalLayer"
+		modal_layer.layer = 20
+		add_child(modal_layer)
+		_beastmaster_dialog = BeastmasterDialogScene.instantiate()
+		modal_layer.add_child(_beastmaster_dialog)
+		if _beastmaster_dialog.has_signal("closed"):
+			_beastmaster_dialog.closed.connect(_on_beastmaster_dialog_closed)
+		if _beastmaster_dialog.has_signal("tracking_changed") and game_ui != null and game_ui.has_method("_update_tracker_badge"):
+			_beastmaster_dialog.tracking_changed.connect(func(_id: String): game_ui._update_tracker_badge())
+
+	_wildlife_manager = WildlifeManager.new()
+	_wildlife_manager.name = "WildlifeManager"
+	add_child(_wildlife_manager)
+	var open_world := get_node_or_null("OpenWorld") as OpenWorldTerrain
+	_wildlife_manager.initialize_ecosystem(self, open_world)
+
+
+func _on_beastmaster_dialog_closed() -> void:
+	var bm_anim := get_node_or_null("BeastmasterOutpost/BeastmasterNPC/CharacterRigRoot/NPCAnimator") as NPCAnimator
+	if bm_anim != null:
+		bm_anim.set_talking(false)
+	_update_prompts()
+
+
+func _upgrade_town_npcs() -> void:
+	var npcs_root := get_node_or_null("NPCs")
+	if npcs_root == null:
+		return
+	var roles := {"Elder": "elder", "Guard": "guard", "Villager": "villager"}
+	for npc_name in roles:
+		var npc_node := npcs_root.get_node_or_null(npc_name) as Node3D
+		if npc_node != null:
+			CharacterRigBuilder.upgrade_npc_rig(npc_node, roles[npc_name])
+	if dialogue_box != null:
+		dialogue_box.dialogue_finished.connect(_stop_all_npc_talking)
+
+
+func _stop_all_npc_talking() -> void:
+	var npcs_root := get_node_or_null("NPCs")
+	if npcs_root == null:
+		return
+	for npc_node in npcs_root.get_children():
+		var anim := npc_node.get_node_or_null("CharacterRigRoot/NPCAnimator") as NPCAnimator
+		if anim != null:
+			anim.set_talking(false)
+	var bm_anim := get_node_or_null("BeastmasterOutpost/BeastmasterNPC/CharacterRigRoot/NPCAnimator") as NPCAnimator
+	if bm_anim != null:
+		bm_anim.set_talking(false)
 
 
 func _setup_triggers() -> void:
@@ -120,6 +180,24 @@ func _trigger_current_interaction() -> void:
 		return
 	if dialogue_box != null and dialogue_box.visible:
 		return
+	if _beastmaster_dialog != null and _beastmaster_dialog.visible:
+		return
+	for best in get_tree().get_nodes_in_group("bestiary_modal"):
+		if best is CanvasItem and best.visible:
+			return
+
+	# Nearby physical LootPickup has top priority on interact
+	for lp in get_tree().get_nodes_in_group("loot_pickup"):
+		if lp is LootPickup and lp._player_near and not lp._is_collected:
+			return
+
+	if _wildlife_manager != null and _wildlife_manager.is_player_near_beastmaster():
+		if _beastmaster_dialog != null and _beastmaster_dialog.has_method("open_dialog"):
+			var bm_anim := get_node_or_null("BeastmasterOutpost/BeastmasterNPC/CharacterRigRoot/NPCAnimator") as NPCAnimator
+			if bm_anim != null:
+				bm_anim.set_talking(true)
+			_beastmaster_dialog.open_dialog("sell")
+		return
 
 	if _current_shop != "":
 		if shop_dialog != null:
@@ -136,7 +214,10 @@ func _update_prompts() -> void:
 	var prompt_text := ""
 	var is_visible := false
 
-	if _current_shop != "":
+	if _wildlife_manager != null and _wildlife_manager.is_player_near_beastmaster():
+		prompt_text = "[E] Talk to The Beastmaster"
+		is_visible = true
+	elif _current_shop != "":
 		var shop_name = _current_shop.replace("_", " ").capitalize()
 		prompt_text = "[E] Browse %s" % shop_name
 		is_visible = true
@@ -213,6 +294,12 @@ func _talk_to_npc(npc_id: String) -> void:
 				{"speaker": "Villager", "text": "We are praying for your victory! You can unlock powerful Skill Scrolls at the magic shop!"},
 				{"speaker": "Villager", "text": "Once you clear all three missions, legendary gear will be forged for the final challenge!"}
 			]
+
+	_stop_all_npc_talking()
+	var active_node_name := npc_id.capitalize()
+	var anim := get_node_or_null("NPCs/%s/CharacterRigRoot/NPCAnimator" % active_node_name) as NPCAnimator
+	if anim != null:
+		anim.set_talking(true)
 
 	dialogue_box.show_dialogue(lines)
 

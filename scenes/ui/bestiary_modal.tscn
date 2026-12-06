@@ -1,0 +1,95 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bestiary_modal.gd" id="1_bestiary_script"]
+
+[node name="BestiaryModal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bestiary_script")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.024, 0.035, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(960, 580)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Card/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+text = "CREATURE BESTIARY & HUNTER BAG"
+
+[node name="SummaryLabel" type="Label" parent="Center/Card/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.90, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "Discovered: 0 / 20"
+
+[node name="BtnClose" type="Button" parent="Center/Card/Margin/VBox/Header"]
+custom_minimum_size = Vector2(92, 38)
+layout_mode = 2
+focus_mode = 2
+text = "CLOSE"
+
+[node name="Tabs" type="HBoxContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabBestiary" type="Button" parent="Center/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "CREATURE BESTIARY (20 SPECIES)"
+
+[node name="TabMaterials" type="Button" parent="Center/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "MATERIAL INVENTORY & CRAFTED GEAR"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Card/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ListBox" type="VBoxContainer" parent="Center/Card/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

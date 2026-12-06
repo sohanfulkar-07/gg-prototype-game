@@ -8,7 +8,7 @@ signal data_reset
 
 # Game Identity & Version
 const GAME_NAME: String = "SwordStrike"
-const GAME_VERSION: String = "5.3.50"
+const GAME_VERSION: String = "5.5.0"
 var game_name: String = GAME_NAME
 var game_version: String = GAME_VERSION
 
@@ -26,6 +26,24 @@ var current_hp: int = 100
 var completed_missions: Array = [] # e.g. [1, 2, 3]
 var boss_defeated: bool = false
 var story_progress: int = 0
+
+# Open-World Wildlife, Materials, Crafting, Quests & Bestiary Persistence
+var materials: Dictionary = {} # mat_id -> int count
+var crafted_items: Array = [] # recipe_id list
+var equipped_armor: String = ""
+var equipped_boots: String = ""
+var equipped_accessory: String = ""
+var bestiary_discovered: Dictionary = {} # species_id -> bool
+var bestiary_kills: Dictionary = {} # species_id -> int
+var hunt_quest_progress: Dictionary = {} # quest_id -> int
+var completed_hunt_quests: Array = []
+var tracked_species_id: String = ""
+
+# Standalone Zombie Mode (Wasteland Sniper & Outpost Defense) Persistence
+var zombie_best_wave: int = 0
+var zombie_total_kills: int = 0
+var zombie_high_score: int = 0
+var zombie_rifle_tier: int = 1
 
 # Persistent user preferences & intro status
 var has_watched_intro: bool = false
@@ -63,6 +81,22 @@ func save_game() -> bool:
 		"completed_missions": completed_missions,
 		"boss_defeated": boss_defeated,
 		"story_progress": story_progress,
+		# Ecosystem & Crafting Persistence
+		"materials": materials,
+		"crafted_items": crafted_items,
+		"equipped_armor": equipped_armor,
+		"equipped_boots": equipped_boots,
+		"equipped_accessory": equipped_accessory,
+		"bestiary_discovered": bestiary_discovered,
+		"bestiary_kills": bestiary_kills,
+		"hunt_quest_progress": hunt_quest_progress,
+		"completed_hunt_quests": completed_hunt_quests,
+		"tracked_species_id": tracked_species_id,
+		# Zombie Mode Persistence
+		"zombie_best_wave": zombie_best_wave,
+		"zombie_total_kills": zombie_total_kills,
+		"zombie_high_score": zombie_high_score,
+		"zombie_rifle_tier": zombie_rifle_tier,
 		# Persistent settings
 		"has_watched_intro": has_watched_intro,
 		"settings_master_volume": settings_master_volume,
@@ -126,6 +160,24 @@ func load_game() -> bool:
 	boss_defeated = bool(data.get("boss_defeated", false))
 	story_progress = int(data.get("story_progress", 0))
 
+	# Ecosystem & Crafting Persistence (safe defaults for existing saves)
+	materials = data.get("materials", {}) if data.get("materials") is Dictionary else {}
+	crafted_items = data.get("crafted_items", []) if data.get("crafted_items") is Array else []
+	equipped_armor = str(data.get("equipped_armor", ""))
+	equipped_boots = str(data.get("equipped_boots", ""))
+	equipped_accessory = str(data.get("equipped_accessory", ""))
+	bestiary_discovered = data.get("bestiary_discovered", {}) if data.get("bestiary_discovered") is Dictionary else {}
+	bestiary_kills = data.get("bestiary_kills", {}) if data.get("bestiary_kills") is Dictionary else {}
+	hunt_quest_progress = data.get("hunt_quest_progress", {}) if data.get("hunt_quest_progress") is Dictionary else {}
+	completed_hunt_quests = data.get("completed_hunt_quests", []) if data.get("completed_hunt_quests") is Array else []
+	tracked_species_id = str(data.get("tracked_species_id", ""))
+
+	# Zombie Mode Persistence (safe defaults for existing saves)
+	zombie_best_wave = int(data.get("zombie_best_wave", 0))
+	zombie_total_kills = int(data.get("zombie_total_kills", 0))
+	zombie_high_score = int(data.get("zombie_high_score", 0))
+	zombie_rifle_tier = clampi(int(data.get("zombie_rifle_tier", 1)), 1, 3)
+
 	# Settings
 	has_watched_intro = bool(data.get("has_watched_intro", false))
 	settings_master_volume = float(data.get("settings_master_volume", 1.0))
@@ -154,6 +206,72 @@ func reset_to_default() -> void:
 	completed_missions = []
 	boss_defeated = false
 	story_progress = 0
+	materials = {}
+	crafted_items = []
+	equipped_armor = ""
+	equipped_boots = ""
+	equipped_accessory = ""
+	bestiary_discovered = {}
+	bestiary_kills = {}
+	hunt_quest_progress = {}
+	completed_hunt_quests = []
+	tracked_species_id = ""
 	# Notice: user settings and has_watched_intro are intentionally preserved!
 	data_reset.emit()
 	print("SaveManager: Reset to default state.")
+
+
+# ==========================================
+# Material, Bestiary & Hunt Quest Helpers
+# ==========================================
+
+func add_material(mat_id: String, qty: int) -> void:
+	if qty <= 0 or mat_id == "":
+		return
+	materials[mat_id] = int(materials.get(mat_id, 0)) + qty
+	save_game()
+	if GameManager != null:
+		GameManager.inventory_updated.emit()
+
+
+func consume_material(mat_id: String, qty: int) -> bool:
+	var owned := int(materials.get(mat_id, 0))
+	if owned < qty:
+		return false
+	var remaining := owned - qty
+	if remaining <= 0:
+		materials.erase(mat_id)
+	else:
+		materials[mat_id] = remaining
+	return true
+
+
+func get_material_count(mat_id: String) -> int:
+	return int(materials.get(mat_id, 0))
+
+
+func mark_creature_discovered(species_id: String) -> void:
+	if species_id == "" or bool(bestiary_discovered.get(species_id, false)):
+		return
+	bestiary_discovered[species_id] = true
+	save_game()
+
+
+func record_creature_kill(species_id: String) -> void:
+	if species_id == "":
+		return
+	bestiary_discovered[species_id] = true
+	bestiary_kills[species_id] = int(bestiary_kills.get(species_id, 0)) + 1
+	for q in CreatureDatabase.HUNT_QUESTS:
+		var qid: String = q["id"]
+		if qid in completed_hunt_quests:
+			continue
+		if q["type"] == "kill" and q["target_id"] == species_id:
+			var cur := int(hunt_quest_progress.get(qid, 0))
+			hunt_quest_progress[qid] = mini(int(q["required"]), cur + 1)
+	save_game()
+
+
+func advance_collect_quests(_mat_id: String, _qty: int) -> void:
+	# Collect quests read live owned material quantity cleanly via SaveManager.get_material_count()
+	pass

@@ -40,6 +40,12 @@ func _ready() -> void:
 	add_to_group("boss")
 	current_hp = max_hp
 
+	var boss_rig := CharacterRigBuilder.upgrade_boss_rig(self)
+	if boss_rig.get("body") != null:
+		body_mesh = boss_rig["body"]
+	if boss_rig.get("mask") != null:
+		mask_node = boss_rig["mask"]
+
 	if body_mesh != null:
 		_original_material = body_mesh.get_surface_override_material(0)
 		if _original_material == null and body_mesh.mesh != null:

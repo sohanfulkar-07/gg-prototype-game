@@ -1,0 +1,378 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_modal.gd" id="1_set_script"]
+
+[node name="SettingsModal" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_set_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.022, 0.03, 0.72)
+
+[node name="Card" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -230.0
+offset_right = 350.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Root/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Root/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="Root/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleBox" type="HBoxContainer" parent="Root/Card/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Root/Card/Margin/VBox/Header/TitleBox"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Root/Card/Margin/VBox/Header/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "SETTINGS"
+vertical_alignment = 1
+
+[node name="BtnCloseX" type="Button" parent="Root/Card/Margin/VBox/Header"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "✕"
+
+[node name="Tabs" type="HBoxContainer" parent="Root/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TabAudio" type="Button" parent="Root/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "AUDIO"
+
+[node name="TabGraphics" type="Button" parent="Root/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "GRAPHICS"
+
+[node name="TabGameplay" type="Button" parent="Root/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "GAMEPLAY"
+
+[node name="TabControls" type="Button" parent="Root/Card/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "CONTROLS"
+
+[node name="Sep" type="HSeparator" parent="Root/Card/Margin/VBox"]
+layout_mode = 2
+
+[node name="Pages" type="Control" parent="Root/Card/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PageAudio" type="VBoxContainer" parent="Root/Card/Margin/VBox/Pages"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="MasterRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageAudio"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageAudio/MasterRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Master Volume"
+
+[node name="Slider" type="HSlider" parent="Root/Card/Margin/VBox/Pages/PageAudio/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="Value" type="Label" parent="Root/Card/Margin/VBox/Pages/PageAudio/MasterRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageAudio"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageAudio/SfxRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Combat & UI SFX"
+
+[node name="Slider" type="HSlider" parent="Root/Card/Margin/VBox/Pages/PageAudio/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="Value" type="Label" parent="Root/Card/Margin/VBox/Pages/PageAudio/SfxRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageAudio"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageAudio/MusicRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Music & Ambience"
+
+[node name="Slider" type="HSlider" parent="Root/Card/Margin/VBox/Pages/PageAudio/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 80.0
+
+[node name="Value" type="Label" parent="Root/Card/Margin/VBox/Pages/PageAudio/MusicRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "80%"
+horizontal_alignment = 2
+
+[node name="PageGraphics" type="VBoxContainer" parent="Root/Card/Margin/VBox/Pages"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="FpsRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageGraphics"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageGraphics/FpsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Target Frame Rate"
+
+[node name="BtnFps" type="Button" parent="Root/Card/Margin/VBox/Pages/PageGraphics/FpsRow"]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "60 FPS"
+
+[node name="ShadowsRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageGraphics"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageGraphics/ShadowsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Dynamic Sun Shadows"
+
+[node name="BtnShadows" type="Button" parent="Root/Card/Margin/VBox/Pages/PageGraphics/ShadowsRow"]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "ON"
+
+[node name="PageGameplay" type="VBoxContainer" parent="Root/Card/Margin/VBox/Pages"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="CamSensRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageGameplay"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageGameplay/CamSensRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Camera Sensitivity"
+
+[node name="Slider" type="HSlider" parent="Root/Card/Margin/VBox/Pages/PageGameplay/CamSensRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 15.0
+max_value = 100.0
+value = 50.0
+
+[node name="Value" type="Label" parent="Root/Card/Margin/VBox/Pages/PageGameplay/CamSensRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "1.0x"
+horizontal_alignment = 2
+
+[node name="ReplayRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageGameplay"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageGameplay/ReplayRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Opening Story Intro"
+
+[node name="BtnReplayIntro" type="Button" parent="Root/Card/Margin/VBox/Pages/PageGameplay/ReplayRow"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+text = "Replay Cinematic"
+
+[node name="PageControls" type="VBoxContainer" parent="Root/Card/Margin/VBox/Pages"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="TouchSensRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageControls"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="Root/Card/Margin/VBox/Pages/PageControls/TouchSensRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.91, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "Swipe Look Speed"
+
+[node name="Slider" type="HSlider" parent="Root/Card/Margin/VBox/Pages/PageControls/TouchSensRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 15.0
+max_value = 100.0
+value = 50.0
+
+[node name="Value" type="Label" parent="Root/Card/Margin/VBox/Pages/PageControls/TouchSensRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "1.0x"
+horizontal_alignment = 2
+
+[node name="HintLabel" type="Label" parent="Root/Card/Margin/VBox/Pages/PageControls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.68, 0.74, 1)
+theme_override_font_sizes/font_size = 13
+text = "Drag & resize all mobile touch controls freely. Positions save automatically across sessions."
+autowrap_mode = 2
+
+[node name="CustomizeRow" type="HBoxContainer" parent="Root/Card/Margin/VBox/Pages/PageControls"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnCustomizeControls" type="Button" parent="Root/Card/Margin/VBox/Pages/PageControls/CustomizeRow"]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Customize Controls"
+
+[node name="Footer" type="HBoxContainer" parent="Root/Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="StatusLabel" type="Label" parent="Root/Card/Margin/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.65, 0.88, 0.65, 1)
+theme_override_font_sizes/font_size = 13
+vertical_alignment = 1
+
+[node name="BtnSaveClose" type="Button" parent="Root/Card/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "Save & Close"

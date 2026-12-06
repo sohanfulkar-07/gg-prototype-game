@@ -1,0 +1,148 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mode_selection_card.gd" id="1_card_script"]
+
+[node name="ModeSelectionCard" type="PanelContainer"]
+custom_minimum_size = Vector2(332, 126)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("1_card_script")
+
+[node name="ClipRoot" type="Control" parent="."]
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ArtworkRect" type="TextureRect" parent="ClipRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DarkOverlay" type="TextureRect" parent="ClipRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="LockDim" type="ColorRect" parent="ClipRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.028, 0.04, 0.55)
+
+[node name="GlowOverlay" type="ColorRect" parent="ClipRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="AccentBar" type="ColorRect" parent="ClipRoot"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 5.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.92, 0.72, 0.28, 1)
+
+[node name="ContentMargin" type="MarginContainer" parent="ClipRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="ContentVBox" type="VBoxContainer" parent="ClipRoot/ContentMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TopRow" type="HBoxContainer" parent="ClipRoot/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="ClipRoot/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 18
+text = "ADVENTURE MODE"
+
+[node name="StatusPill" type="PanelContainer" parent="ClipRoot/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="ClipRoot/ContentMargin/ContentVBox/TopRow/StatusPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 3
+
+[node name="StatusLabel" type="Label" parent="ClipRoot/ContentMargin/ContentVBox/TopRow/StatusPill/Margin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "AVAILABLE"
+
+[node name="Spacer" type="Control" parent="ClipRoot/ContentMargin/ContentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomRow" type="HBoxContainer" parent="ClipRoot/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="LockIcon" type="TextureRect" parent="ClipRoot/ContentMargin/ContentVBox/BottomRow"]
+visible = false
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="DescLabel" type="Label" parent="ClipRoot/ContentMargin/ContentVBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.86, 0.9, 0.95)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 12
+text = "Explore the world, fight enemies and complete your journey."
+autowrap_mode = 2
+
+[node name="HitButton" type="Button" parent="."]
+layout_mode = 2
+focus_mode = 2
+flat = true

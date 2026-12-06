@@ -1,0 +1,210 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/modes/zombie_mode_landing.gd" id="1_zombie_script"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_zombie_title"]
+font_size = 32
+font_color = Color(0.98, 0.84, 0.56, 1)
+outline_size = 5
+outline_color = Color(0.06, 0.04, 0.02, 0.95)
+
+[node name="ZombieModeLanding" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_zombie_script")
+
+[node name="BackdropArtwork" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DarkTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.03, 0.02, 0.62)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LandingCard" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(980, 560)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/LandingCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/LandingCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/LandingCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleGroup" type="HBoxContainer" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="SkullIcon" type="TextureRect" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow/TitleGroup"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="TitleTexts" type="VBoxContainer" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow/TitleGroup"]
+layout_mode = 2
+
+[node name="ModeTitle" type="Label" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow/TitleGroup/TitleTexts"]
+layout_mode = 2
+text = "LAST HOPE: WASTELAND OUTPOST"
+label_settings = SubResource("LabelSettings_zombie_title")
+
+[node name="ModeSubtitle" type="Label" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow/TitleGroup/TitleTexts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.68, 0.34, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "ZOMBIE SNIPER & CAMP DEFENSE  •  STANDALONE SURVIVAL MODE"
+
+[node name="StatusPill" type="PanelContainer" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow/StatusPill"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/LandingCard/Margin/VBox/HeaderRow/StatusPill/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.98, 0.62, 1)
+theme_override_font_sizes/font_size = 12
+text = "OUTPOST READY • PLAYABLE SURVIVAL"
+
+[node name="NoticeBanner" type="Label" parent="CenterContainer/LandingCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.90, 0.82, 0.95)
+theme_override_font_sizes/font_size = 15
+text = "Hold the desert sniper overlook and survivor barricade against escalating undead waves. Snipe fuel barrels, chain Headshot Kill-Cams, trigger Shock & Airstrike cards, or drop down for SwordStrike melee!"
+autowrap_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="CenterContainer/LandingCard/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="OverviewCard" type="PanelContainer" parent="CenterContainer/LandingCard/Margin/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/LandingCard/Margin/VBox/Columns/OverviewCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/LandingCard/Margin/VBox/Columns/OverviewCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="CenterContainer/LandingCard/Margin/VBox/Columns/OverviewCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.72, 0.34, 1)
+theme_override_font_sizes/font_size = 16
+text = "CAMP INTEL & MARKSMAN ARSENAL"
+
+[node name="Details" type="RichTextLabel" parent="CenterContainer/LandingCard/Margin/VBox/Columns/OverviewCard/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[color=#e8dfd0]Loading camp records...[/color]"
+
+[node name="BtnUpgradeRifle" type="Button" parent="CenterContainer/LandingCard/Margin/VBox/Columns/OverviewCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "UPGRADE SNIPER RIFLE"
+
+[node name="RoadmapCard" type="PanelContainer" parent="CenterContainer/LandingCard/Margin/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/LandingCard/Margin/VBox/Columns/RoadmapCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/LandingCard/Margin/VBox/Columns/RoadmapCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="CenterContainer/LandingCard/Margin/VBox/Columns/RoadmapCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "TACTICAL SUPPORT & WASTELAND INTEL"
+
+[node name="Details" type="RichTextLabel" parent="CenterContainer/LandingCard/Margin/VBox/Columns/RoadmapCard/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[color=#e8ddd0]• [b]Sniper Overlook (Right-Click / F / SCOPE):[/b] 4x precision zoom, 2.5x Headshot Crits & Slow-Mo Kill-Shot Camera.
+• [b]Fuel Barrels:[/b] Shoot red barrels in the canyon to blast incoming hordes.
+• [b]Support Cards [1-3]:[/b] Shock Bolt stun chain, Airstrike Barrage shells & Field Medkit barricade repair.
+• [b]Undead Classes:[/b] Shamblers, Feral Sprinters, Hazmat Brutes & Giant Mutant Colossi.[/color]"
+
+[node name="FooterRow" type="HBoxContainer" parent="CenterContainer/LandingCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BtnBackHub" type="Button" parent="CenterContainer/LandingCard/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(215, 52)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "  BACK TO GAME HUB"
+
+[node name="BtnPlayAdventure" type="Button" parent="CenterContainer/LandingCard/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(215, 52)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "  ADVENTURE MODE"
+
+[node name="Spacer" type="Control" parent="CenterContainer/LandingCard/Margin/VBox/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnDeployZombie" type="Button" parent="CenterContainer/LandingCard/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(290, 52)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  DEPLOY TO WASTELAND"

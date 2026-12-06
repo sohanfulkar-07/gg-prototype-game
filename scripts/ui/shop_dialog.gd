@@ -25,9 +25,19 @@ const SKILL_NAMES := {
 func _ready() -> void:
 	add_to_group("shop_dialog")
 	visible = false
+	var panel := get_node_or_null("Panel") as Panel
+	if panel != null:
+		panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(UIThemeHelper.COL_OBSIDIAN, UIThemeHelper.COL_GOLD, 2, 16, 18))
+	var item_card := get_node_or_null("Panel/VBox/ItemCard") as PanelContainer
+	if item_card != null:
+		item_card.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(UIThemeHelper.COL_CHARCOAL, UIThemeHelper.COL_MUTED_BORDER, 1, 10, 0))
 	if btn_buy != null:
+		UIThemeHelper.apply_button_theme(btn_buy, "primary")
+		UIThemeHelper.attach_button_juice(btn_buy)
 		btn_buy.pressed.connect(_on_buy_pressed)
 	if btn_close != null:
+		UIThemeHelper.apply_button_theme(btn_close, "secondary")
+		UIThemeHelper.attach_button_juice(btn_close)
 		btn_close.pressed.connect(close_shop)
 
 

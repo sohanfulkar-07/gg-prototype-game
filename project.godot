@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 SaveManager="*res://autoload/save_manager.gd"
 GameManager="*res://autoload/game_manager.gd"
 SoundManager="*res://autoload/sound_manager.gd"
+ControlLayoutManager="*res://scripts/ui/control_layout_manager.gd"
 
 [display]
 

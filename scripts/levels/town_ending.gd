@@ -20,6 +20,9 @@ func _ready() -> void:
 	if dialogue_box != null:
 		dialogue_box.dialogue_finished.connect(_show_credits)
 
+	_upgrade_ending_npcs()
+	TownEnvAssets.enhance_town_scene(self)
+
 	# Auto-save completion
 	if SaveManager != null:
 		SaveManager.boss_defeated = true
@@ -62,6 +65,24 @@ func _show_credits() -> void:
 		credits_panel.modulate.a = 0.0
 		var tween = create_tween()
 		tween.tween_property(credits_panel, "modulate:a", 1.0, 1.0)
+
+
+func _upgrade_ending_npcs() -> void:
+	var c_root := get_node_or_null("CelebrationNPCs")
+	if c_root == null:
+		return
+	var roles := {
+		"King": "king",
+		"Princess": "princess",
+		"Elder": "elder",
+		"Guard": "guard",
+		"Brother": "brother",
+		"Villager": "villager"
+	}
+	for cname in roles:
+		var node := c_root.get_node_or_null(cname) as Node3D
+		if node != null:
+			CharacterRigBuilder.upgrade_npc_rig(node, roles[cname])
 
 
 func _on_return_to_title() -> void:

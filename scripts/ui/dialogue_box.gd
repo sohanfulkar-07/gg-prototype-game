@@ -15,7 +15,14 @@ var _is_active: bool = false
 func _ready() -> void:
 	add_to_group("dialogue_box")
 	visible = false
+	var panel := get_node_or_null("Panel") as Panel
+	if panel != null:
+		panel.add_theme_stylebox_override("panel", UIThemeHelper.make_panel_style(UIThemeHelper.COL_OBSIDIAN, UIThemeHelper.COL_GOLD, 2, 14, 14))
+	if speaker_label != null:
+		speaker_label.add_theme_stylebox_override("normal", UIThemeHelper.make_panel_style(UIThemeHelper.COL_CHARCOAL, UIThemeHelper.COL_GOLD, 1, 8, 0))
 	if btn_next != null:
+		UIThemeHelper.apply_button_theme(btn_next, "gold")
+		UIThemeHelper.attach_button_juice(btn_next)
 		btn_next.pressed.connect(_advance_dialogue)
 
 

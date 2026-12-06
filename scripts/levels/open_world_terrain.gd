@@ -93,17 +93,15 @@ func _generate_terrain() -> void:
 	st.generate_normals()
 	var terrain_mesh = st.commit()
 	
-	# High-fidelity landscape material
+	# Textured natural landscape material preserving biome vertex colors
 	_mesh_instance = MeshInstance3D.new()
 	_mesh_instance.name = "TerrainMesh"
 	_mesh_instance.mesh = terrain_mesh
 	
-	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.90
-	mat.metallic_specular = 0.15
-	mat.cull_mode = BaseMaterial3D.CULL_BACK
+	var mat := MissionEnvBuilder.make_textured_material(
+		"open_world_terrain_base", Color(0.82, 0.83, 0.80), Color(1.0, 1.0, 1.0),
+		0.92, 0.0, 0.07, 1.8, 0.44, 0.22, true, FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	)
 	_mesh_instance.material_override = mat
 	add_child(_mesh_instance)
 	
@@ -139,61 +137,75 @@ func get_terrain_height(x: float, z: float) -> float:
 		var road_t = clampf(absf(x) / 4.2, 0.0, 1.0)
 		road_flatten = road_t * road_t
 		
-	# Rolling hill landscape formulas
+	# Rolling feudal valley ridges & terraced hillside landforms
 	var h: float = 0.0
-	h += 3.8 * sin(0.018 * x) * cos(0.016 * z)
-	h += 2.5 * sin(0.038 * x + 1.4) * sin(0.035 * z - 0.7)
-	h += 4.2 * cos(0.009 * x - 0.012 * z + 0.5)
-	h += 1.6 * sin(0.075 * x) * cos(0.065 * z)
-	
+	h += 4.2 * sin(0.017 * x) * cos(0.015 * z)
+	h += 2.8 * sin(0.036 * x + 1.4) * sin(0.033 * z - 0.7)
+	h += 4.6 * cos(0.009 * x - 0.011 * z + 0.5)
+	h += 1.8 * sin(0.070 * x) * cos(0.062 * z)
+	# Subtle rice-paddy / hillside terracing in eastern river valley
+	if x > 45.0 and x < 140.0 and absf(z) > 12.0:
+		h = lerpf(h, roundf(h * 0.65) / 0.65, 0.38)
+
 	# Smoothly flatten where roads pass through
 	h *= lerpf(0.2, 1.0, road_flatten)
-	
+
 	# Carve natural riverbed in eastern valley (curving around X = 85.0)
 	var river_x = 85.0 + 32.0 * sin(0.014 * z)
 	var d_river = absf(x - river_x)
 	if d_river < 9.0 and r > 36.0:
 		var r_t = 1.0 - (d_river / 9.0)
-		# Preserve road deck elevation across river crossing (|z| < 4.5)
 		var bridge_protect = clampf(absf(z) / 4.5, 0.0, 1.0)
 		h -= 1.65 * (r_t * r_t) * bridge_protect
-		
+
+	# Distant sacred snow-crowned volcanic peak rising on northern horizon
+	var peak_dist := Vector2(x + 28.0, z + 275.0).length()
+	if peak_dist < 115.0:
+		var pt := 1.0 - (peak_dist / 115.0)
+		h += pt * pt * 46.0
+
 	# Perimeter natural mountain walls enclosing the 700m world
-	if r > 300.0:
-		var edge_t = clampf((r - 300.0) / 45.0, 0.0, 1.0)
-		h += edge_t * edge_t * 28.0
-		
+	if r > 295.0:
+		var edge_t = clampf((r - 295.0) / 48.0, 0.0, 1.0)
+		h += edge_t * edge_t * 32.0
+
 	return h * blend
 
 
-## Computes natural biome vertex coloring: lush grass, rocky hilltops, and dirt roads
+## Computes feudal landscape vertex coloring: moss trails, autumn susuki plains, terraced cedar hills & snow peaks
 func _get_vertex_color(x: float, z: float, y: float) -> Color:
 	var r = sqrt(x * x + z * z)
-	
-	# 1. Road thoroughfares
+
+	# 1. Weathered mossy dirt & stone paths
 	var on_road_x = (absf(z) < 3.8 and absf(x) < 140.0 and r > town_radius)
 	var on_road_z = (absf(x) < 3.8 and absf(z) < 140.0 and r > town_radius)
 	if on_road_x or on_road_z:
-		return Color(0.46, 0.38, 0.26, 1.0) # Warm dirt & gravel trail
-		
-	# 2. Riverbed pebbles & sand
+		return Color(0.28, 0.24, 0.19, 1.0)
+
+	# 2. Riverbed slate & gravel pebbles
 	var river_x = 85.0 + 32.0 * sin(0.014 * z)
 	var d_river = absf(x - river_x)
 	if d_river < 9.5 and r > 36.0:
 		var pebble_t = clampf(d_river / 9.5, 0.0, 1.0)
-		return Color(0.38, 0.35, 0.28, 1.0).lerp(Color(0.26, 0.44, 0.25, 1.0), pebble_t)
-		
-	# 3. Near town outer perimeter: lush green verge
+		return Color(0.24, 0.24, 0.22, 1.0).lerp(Color(0.14, 0.25, 0.14, 1.0), pebble_t)
+
+	# 3. Near town outer perimeter: deep mossy verge
 	if r < 48.0:
-		return Color(0.26, 0.45, 0.25, 1.0)
-		
-	# 4. Hilltops / ridges
-	if y > 5.5:
-		return Color(0.50, 0.48, 0.40, 1.0) # Weathered granite crest
-	elif y > 2.0:
-		return Color(0.34, 0.48, 0.28, 1.0) # Upland grass knoll
+		return Color(0.13, 0.26, 0.13, 1.0)
+
+	# 4. Elevation & Regional Biomes (Autumn Susuki grass in SW, Cedar Hills, Snow Summits)
+	if y > 24.0:
+		return Color(0.72, 0.75, 0.80, 1.0) # Snow-crowned summit
+	elif y > 13.0:
+		return Color(0.20, 0.21, 0.23, 1.0) # Dark volcanic basalt rock
+	elif y > 6.2:
+		return Color(0.22, 0.24, 0.19, 1.0) # Mossy mountain ridge
+	elif x < -25.0 and z > 15.0:
+		return Color(0.32, 0.27, 0.13, 1.0) # Golden autumn Susuki pampas plain
+	elif y > 2.2:
+		return Color(0.14, 0.26, 0.13, 1.0) # Cedar hillside
 	else:
-		return Color(0.24, 0.44, 0.24, 1.0) # Deep valley meadow
+		return Color(0.11, 0.22, 0.12, 1.0) # Emerald valley floor
 
 
 ## Generates translucent shimmering water ribbon along the eastern valley riverbed
@@ -249,54 +261,81 @@ func _generate_river_water() -> void:
 	add_child(water_inst)
 
 
-## Builds an arched stone bridge across the river on the East Road (X = 85m)
+## Builds a vermilion-lacquered feudal wooden Taiko-Bashi bridge across the river on East Road (X = 85m)
 func _build_river_bridge() -> void:
 	var bridge_node = StaticBody3D.new()
 	bridge_node.name = "RiverBridge"
 	bridge_node.position = Vector3(85.0, 0.0, 0.0)
-	
-	var stone_mat = StandardMaterial3D.new()
-	stone_mat.albedo_color = Color(0.48, 0.46, 0.42, 1.0)
-	stone_mat.roughness = 0.85
-	
-	var trim_mat = StandardMaterial3D.new()
-	trim_mat.albedo_color = Color(0.32, 0.30, 0.28, 1.0)
-	trim_mat.roughness = 0.82
-	
-	# 1. Bridge Road Deck
+
+	var mats := TownEnvAssets.get_materials()
+	var stone_mat: Material = mats["wall_ashlar"]
+	var timber_mat: Material = mats["wood_charred"]
+	var vermilion_mat: Material = mats["vermilion_torii"]
+	var gold_mat := StandardMaterial3D.new()
+	gold_mat.albedo_color = Color(0.78, 0.60, 0.18)
+	gold_mat.metallic = 0.85
+	gold_mat.roughness = 0.28
+
+	# 1. Charred Timber Bridge Deck (flat collider preserved for seamless crossing)
 	var deck = MeshInstance3D.new()
 	var deck_mesh = BoxMesh.new()
 	deck_mesh.size = Vector3(14.0, 0.5, 4.6)
-	deck_mesh.material = stone_mat
+	deck_mesh.material = timber_mat
 	deck.mesh = deck_mesh
 	deck.position = Vector3(0, 0.25, 0)
 	bridge_node.add_child(deck)
-	
+
 	var deck_col = CollisionShape3D.new()
 	var deck_shape = BoxShape3D.new()
 	deck_shape.size = Vector3(14.0, 0.5, 4.6)
 	deck_col.shape = deck_shape
 	deck_col.position = Vector3(0, 0.25, 0)
 	bridge_node.add_child(deck_col)
-	
-	# 2. Bridge Stone Parapets (North and South sides)
-	for side in [-2.4, 2.4]:
-		var parapet = MeshInstance3D.new()
-		var p_mesh = BoxMesh.new()
-		p_mesh.size = Vector3(14.2, 0.8, 0.35)
-		p_mesh.material = trim_mat
-		parapet.mesh = p_mesh
-		parapet.position = Vector3(0, 0.85, side)
-		bridge_node.add_child(parapet)
-		
+
+	# 2. Vermilion Lacquer Railings + Carved Giboshi Brass Finial Posts
+	for side in [-2.38, 2.38]:
+		var rail = MeshInstance3D.new()
+		var r_mesh = BoxMesh.new()
+		r_mesh.size = Vector3(14.2, 0.14, 0.20)
+		r_mesh.material = vermilion_mat
+		rail.mesh = r_mesh
+		rail.position = Vector3(0, 1.18, side)
+		bridge_node.add_child(rail)
+
+		var low_rail = MeshInstance3D.new()
+		var lr_mesh = BoxMesh.new()
+		lr_mesh.size = Vector3(14.0, 0.12, 0.16)
+		lr_mesh.material = timber_mat
+		low_rail.mesh = lr_mesh
+		low_rail.position = Vector3(0, 0.72, side)
+		bridge_node.add_child(low_rail)
+
+		for px in [-6.8, -3.4, 0.0, 3.4, 6.8]:
+			var post = MeshInstance3D.new()
+			var pm = BoxMesh.new()
+			pm.size = Vector3(0.24, 0.96, 0.24)
+			pm.material = vermilion_mat
+			post.mesh = pm
+			post.position = Vector3(px, 0.94, side)
+			bridge_node.add_child(post)
+
+			var cap = MeshInstance3D.new()
+			var cm = SphereMesh.new()
+			cm.radius = 0.13
+			cm.height = 0.26
+			cm.material = gold_mat
+			cap.mesh = cm
+			cap.position = Vector3(px, 1.48, side)
+			bridge_node.add_child(cap)
+
 		var p_col = CollisionShape3D.new()
 		var p_shape = BoxShape3D.new()
-		p_shape.size = Vector3(14.2, 0.8, 0.35)
+		p_shape.size = Vector3(14.2, 0.95, 0.35)
 		p_col.shape = p_shape
 		p_col.position = Vector3(0, 0.85, side)
 		bridge_node.add_child(p_col)
-		
-	# 3. Bridge Stone Arch Supports
+
+	# 3. Heavy Stone Bridge Piers & Approach Lanterns
 	for offset_x in [-5.0, 5.0]:
 		var arch_pillar = MeshInstance3D.new()
 		var pillar_mesh = BoxMesh.new()
@@ -305,7 +344,11 @@ func _build_river_bridge() -> void:
 		arch_pillar.mesh = pillar_mesh
 		arch_pillar.position = Vector3(offset_x, -0.9, 0)
 		bridge_node.add_child(arch_pillar)
-		
+
+	for lx in [-7.6, 7.6]:
+		for lz in [-2.6, 2.6]:
+			TownEnvAssets.add_ishi_doro_lantern(bridge_node, Vector3(lx, 0.0, lz), mats)
+
 	add_child(bridge_node)
 
 
@@ -318,40 +361,21 @@ func _scatter_world_landmarks() -> void:
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 20261105 # Deterministic seed for consistent world generation
 	
-	# Common Standard Materials
-	var stone_mat = StandardMaterial3D.new()
-	stone_mat.albedo_color = Color(0.46, 0.44, 0.40, 1.0)
-	stone_mat.roughness = 0.88
+	var mats := TownEnvAssets.get_materials()
+	var stone_mat: Material = mats["wall_ashlar"]
+	var wood_mat: Material = mats["wood_oak"]
 	
-	var mossy_stone_mat = StandardMaterial3D.new()
-	mossy_stone_mat.albedo_color = Color(0.38, 0.42, 0.32, 1.0)
-	mossy_stone_mat.roughness = 0.92
-	
-	var wood_mat = StandardMaterial3D.new()
-	wood_mat.albedo_color = Color(0.32, 0.22, 0.14, 1.0)
-	wood_mat.roughness = 0.85
-	
-	var oak_leaf_mat = StandardMaterial3D.new()
-	oak_leaf_mat.albedo_color = Color(0.20, 0.38, 0.18, 1.0)
-	oak_leaf_mat.roughness = 0.85
-	
-	var pine_needle_mat = StandardMaterial3D.new()
-	pine_needle_mat.albedo_color = Color(0.12, 0.28, 0.16, 1.0)
-	pine_needle_mat.roughness = 0.82
-	
-	var birch_trunk_mat = StandardMaterial3D.new()
-	birch_trunk_mat.albedo_color = Color(0.82, 0.80, 0.74, 1.0)
-	birch_trunk_mat.roughness = 0.75
-	
-	var birch_leaf_mat = StandardMaterial3D.new()
-	birch_leaf_mat.albedo_color = Color(0.68, 0.52, 0.16, 1.0) # Autumn gold
-	birch_leaf_mat.roughness = 0.85
-	
-	var shrub_mat = StandardMaterial3D.new()
-	shrub_mat.albedo_color = Color(0.24, 0.42, 0.22, 1.0)
-	shrub_mat.roughness = 0.88
-	
-	# 1. Road Waypoint Lanterns along the 4 exits
+	# Waypoint Lanterns & Road Torii Arches along cardinal exits
+	TownEnvAssets.add_feudal_torii_arch(landmarks_node, Vector3(0.0, get_terrain_height(0.0, -45.0), -45.0), 0.0, mats, 1.08)
+	TownEnvAssets.add_feudal_torii_arch(landmarks_node, Vector3(0.0, get_terrain_height(0.0, 45.0), 45.0), 0.0, mats, 1.08)
+	TownEnvAssets.add_feudal_torii_arch(landmarks_node, Vector3(45.0, get_terrain_height(45.0, 0.0), 0.0), PI * 0.5, mats, 1.08)
+	TownEnvAssets.add_feudal_torii_arch(landmarks_node, Vector3(-45.0, get_terrain_height(-45.0, 0.0), 0.0), PI * 0.5, mats, 1.08)
+
+	# Senbon-Torii Procession & Hillside Shrine Lookout along northern slope
+	for ti in range(5):
+		var tz := -64.0 - float(ti) * 10.5
+		TownEnvAssets.add_feudal_torii_arch(landmarks_node, Vector3(0.0, get_terrain_height(0.0, tz), tz), 0.0, mats, 0.94)
+
 	var road_distances = [32.0, 52.0, 75.0, 105.0]
 	for d in road_distances:
 		_add_waystone(landmarks_node, Vector3(3.8, get_terrain_height(3.8, d), d), stone_mat)
@@ -382,64 +406,91 @@ func _scatter_world_landmarks() -> void:
 	for loc in ruin_locations:
 		_add_rune_stone_circle(landmarks_node, loc.x, loc.y, stone_mat)
 		
-	# 5. Scatter 140+ Mossy Granite Boulders (with full CollisionShape3D)
-	for i in range(140):
+	# 5. Scatter 155+ Natural Mossy Granite Rock Outcrops (concentrated closer to town horizon + valleys)
+	for i in range(155):
 		var ang = rng.randf_range(0.0, TAU)
-		var dist = rng.randf_range(35.0, 280.0)
+		var dist = rng.randf_range(26.0, 260.0) if i < 65 else rng.randf_range(70.0, 280.0)
 		var px = cos(ang) * dist
 		var pz = sin(ang) * dist
 		if absf(px) < 6.0 or absf(pz) < 6.0: # Keep roads clear
 			continue
 		var py = get_terrain_height(px, pz)
-		var scale_b = rng.randf_range(0.8, 2.8)
-		_add_granite_boulder(landmarks_node, Vector3(px, py, pz), scale_b, mossy_stone_mat)
+		var scale_b = rng.randf_range(0.75, 2.15)
+		TownEnvAssets.add_natural_rock_outcrop(landmarks_node, Vector3(px, py, pz), scale_b, rng, true)
 		
-	# 6. Scatter 180+ Trees across varied biomes (with physical trunk collision)
-	for i in range(180):
+	# 6. Scatter 195+ Detailed 3D Trees across varied biomes (Oak, Alpine Pine, Golden Birch, Crimson Maple)
+	for i in range(195):
 		var ang = rng.randf_range(0.0, TAU)
-		var dist = rng.randf_range(38.0, 275.0)
+		var dist = rng.randf_range(28.0, 120.0) if i < 75 else rng.randf_range(70.0, 275.0)
 		var px = cos(ang) * dist
 		var pz = sin(ang) * dist
 		if absf(px) < 6.5 or absf(pz) < 6.5: # Clear roads
 			continue
 		var py = get_terrain_height(px, pz)
-		
-		var tree_type = rng.randi_range(0, 2)
-		if tree_type == 0:
-			_add_ancient_oak(landmarks_node, Vector3(px, py, pz), wood_mat, oak_leaf_mat, rng)
-		elif tree_type == 1:
-			_add_alpine_pine(landmarks_node, Vector3(px, py, pz), wood_mat, pine_needle_mat, rng)
+		var tree_scale = rng.randf_range(0.88, 1.34)
+		var tree_type = rng.randi_range(0, 11)
+		if tree_type <= 3:
+			TownEnvAssets.add_town_oak(landmarks_node, Vector3(px, py, pz), tree_scale, rng, true)
+		elif tree_type <= 6:
+			TownEnvAssets.add_town_pine(landmarks_node, Vector3(px, py, pz), tree_scale, rng, true)
+		elif tree_type <= 8:
+			TownEnvAssets.add_sakura_tree(landmarks_node, Vector3(px, py, pz), tree_scale * 0.96, rng, true)
+		elif tree_type == 9:
+			TownEnvAssets.add_bamboo_clump(landmarks_node, Vector3(px, py, pz), tree_scale, rng, false)
+		elif tree_type == 10:
+			TownEnvAssets.add_town_birch_or_maple(landmarks_node, Vector3(px, py, pz), tree_scale, false, rng, true)
 		else:
-			_add_golden_birch(landmarks_node, Vector3(px, py, pz), birch_trunk_mat, birch_leaf_mat, rng)
+			TownEnvAssets.add_town_birch_or_maple(landmarks_node, Vector3(px, py, pz), tree_scale * 0.95, true, rng, true)
 			
-	# 7. Scatter 160+ Wild Bushes & Foliage Clusters
-	for i in range(160):
+	# 7. Scatter 170+ Organic Multi-Lobe Bushes & Foliage Clusters
+	for i in range(170):
 		var ang = rng.randf_range(0.0, TAU)
-		var dist = rng.randf_range(32.0, 260.0)
+		var dist = rng.randf_range(25.5, 110.0) if i < 70 else rng.randf_range(60.0, 250.0)
 		var px = cos(ang) * dist
 		var pz = sin(ang) * dist
 		if absf(px) < 4.8 or absf(pz) < 4.8:
 			continue
 		var py = get_terrain_height(px, pz)
-		_add_wild_bush(landmarks_node, Vector3(px, py, pz), shrub_mat, rng)
+		TownEnvAssets.add_natural_bush(landmarks_node, Vector3(px, py, pz), rng.randf_range(0.78, 1.35), rng, false)
 		
-	# 8. Scatter 240+ Colorful Alpine Flower Tufts
-	var flower_colors = [
-		Color(0.88, 0.22, 0.22, 1.0), # Red Poppy
-		Color(0.24, 0.55, 0.92, 1.0), # Blue Bellflower
-		Color(0.95, 0.82, 0.24, 1.0), # Golden Buttercup
-		Color(0.92, 0.92, 0.94, 1.0)  # White Alpine Edelweiss
-	]
-	for i in range(240):
+	# 8. Batched MultiMesh Meadow Grass & Colorful Alpine Flower Tufts (zero black backfaces)
+	var grass_xforms: Array[Transform3D] = []
+	for i in range(1600):
 		var ang = rng.randf_range(0.0, TAU)
-		var dist = rng.randf_range(30.0, 240.0)
+		var dist = rng.randf_range(24.2, 95.0)
 		var px = cos(ang) * dist
 		var pz = sin(ang) * dist
-		if absf(px) < 4.5 or absf(pz) < 4.5:
+		if absf(px) < 3.6 or absf(pz) < 3.6:
 			continue
 		var py = get_terrain_height(px, pz)
-		var col = flower_colors[rng.randi_range(0, flower_colors.size() - 1)]
-		_add_flower_tuft(landmarks_node, Vector3(px, py, pz), col, rng)
+		var gs = rng.randf_range(0.88, 1.60)
+		var gb := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(gs, gs * rng.randf_range(0.85, 1.25), gs))
+		grass_xforms.append(Transform3D(gb, Vector3(px, py, pz)))
+	TownEnvAssets.build_stylized_grass_multimesh(
+		landmarks_node, "OpenWorldGrass", grass_xforms, Color(0.16, 0.34, 0.14), Color(0.32, 0.54, 0.22), 0.38, 0.52
+	)
+
+	var flower_colors = [
+		Color(0.90, 0.25, 0.25, 1.0),
+		Color(0.28, 0.58, 0.95, 1.0),
+		Color(0.95, 0.84, 0.24, 1.0),
+		Color(0.94, 0.94, 0.94, 1.0)
+	]
+	var flower_xforms: Array[Transform3D] = []
+	var flower_cols: Array[Color] = []
+	for i in range(280):
+		var ang = rng.randf_range(0.0, TAU)
+		var dist = rng.randf_range(26.0, 175.0)
+		var px = cos(ang) * dist
+		var pz = sin(ang) * dist
+		if absf(px) < 4.2 or absf(pz) < 4.2:
+			continue
+		var py = get_terrain_height(px, pz)
+		var fs = rng.randf_range(0.9, 1.45)
+		var fb := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * fs)
+		flower_xforms.append(Transform3D(fb, Vector3(px, py, pz)))
+		flower_cols.append(flower_colors[rng.randi_range(0, flower_colors.size() - 1)])
+	TownEnvAssets.build_flower_multimesh(landmarks_node, "OpenWorldFlowers", flower_xforms, flower_cols)
 
 
 ## Granite Boulder with physical collision shape

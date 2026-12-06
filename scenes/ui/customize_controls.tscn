@@ -1,0 +1,144 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/customize_controls.gd" id="1_cust_script"]
+
+[node name="CustomizeControls" type="CanvasLayer"]
+process_mode = 3
+layer = 40
+script = ExtResource("1_cust_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.032, 0.045, 0.86)
+
+[node name="GridBackdrop" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ControlsCanvas" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HeaderBar" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -430.0
+offset_top = 12.0
+offset_right = 430.0
+offset_bottom = 70.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="Root/HeaderBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SelectedLabel" type="Label" parent="Root/HeaderBar/HBox"]
+custom_minimum_size = Vector2(175, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "Selected: Attack"
+vertical_alignment = 1
+
+[node name="SizeBox" type="HBoxContainer" parent="Root/HeaderBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SizeCaption" type="Label" parent="Root/HeaderBar/HBox/SizeBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 13
+text = "Size"
+vertical_alignment = 1
+
+[node name="SizeSlider" type="HSlider" parent="Root/HeaderBar/HBox/SizeBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 75.0
+max_value = 140.0
+step = 5.0
+value = 100.0
+
+[node name="SizeValue" type="Label" parent="Root/HeaderBar/HBox/SizeBox"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.94, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnReset" type="Button" parent="Root/HeaderBar/HBox"]
+custom_minimum_size = Vector2(105, 38)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+text = "Reset"
+
+[node name="BtnCancel" type="Button" parent="Root/HeaderBar/HBox"]
+custom_minimum_size = Vector2(96, 38)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+text = "Cancel"
+
+[node name="BtnSave" type="Button" parent="Root/HeaderBar/HBox"]
+custom_minimum_size = Vector2(120, 38)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+text = "Save Layout"
+
+[node name="ToastPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_top = 80.0
+offset_right = 140.0
+offset_bottom = 114.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Root/ToastPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 4
+
+[node name="ToastLabel" type="Label" parent="Root/ToastPanel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.84, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+text = "Drag any control to reposition"
+horizontal_alignment = 1

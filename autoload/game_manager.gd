@@ -2,7 +2,7 @@ extends Node
 
 # Official Game Identity
 const GAME_NAME: String = "SwordStrike"
-const GAME_VERSION: String = "5.3.50"
+const GAME_VERSION: String = "5.5.0"
 
 signal mission_completed(mission_id: int)
 signal coins_updated(total_coins: int)
@@ -15,15 +15,15 @@ var current_mission_id: int = 0 # 0 = town, 1 = forest, 2 = ruins, 3 = dungeon, 
 
 # Mission rewards (coins)
 const MISSION_REWARDS := {
-	1: 5,
-	2: 8,
-	3: 12,
-	4: 25
+	1: 12,
+	2: 25,
+	3: 45,
+	4: 75
 }
 
 # Weapon damage mapping
 const WEAPON_DAMAGE := {
-	"none": 8,
+	"none": 3,
 	"basic_sword": 15,
 	"advanced_sword": 25
 }
@@ -63,8 +63,23 @@ func _handle_back_request() -> void:
 		get_tree().quit()
 		return
 
+	# If on Zombie Mode Landing screen, return cleanly to Main Hub
+	if current_scene.scene_file_path.ends_with("zombie_mode_landing.tscn"):
+		change_scene_safely("res://scenes/ui/main_menu.tscn")
+		return
+
 	# If in Gameplay:
-	# 1. Check if ShopDialog is open
+	# 1. Check if BeastmasterDialog or BestiaryModal is open
+	for bm in get_tree().get_nodes_in_group("beastmaster_dialog"):
+		if bm is CanvasItem and bm.visible and bm.has_method("close_dialog"):
+			bm.close_dialog()
+			return
+	for best in get_tree().get_nodes_in_group("bestiary_modal"):
+		if best is CanvasItem and best.visible and best.has_method("close_modal"):
+			best.close_modal()
+			return
+
+	# 2. Check if ShopDialog is open
 	var shop = current_scene.get_node_or_null("ShopDialog")
 	if shop == null:
 		shop = get_tree().get_first_node_in_group("shop_dialog")
@@ -265,7 +280,192 @@ func use_potion(player: Node) -> bool:
 
 
 func get_current_weapon_damage() -> int:
-	return WEAPON_DAMAGE.get(SaveManager.current_weapon, 8)
+	return WEAPON_DAMAGE.get(SaveManager.current_weapon, 8) + get_bonus_attack()
+
+
+# ==========================================
+# Beastmaster Economy, Crafting & Gear Bonus System
+# ==========================================
+
+func get_equipped_recipe_ids() -> Array[String]:
+	var out: Array[String] = []
+	if SaveManager == null:
+		return out
+	for id_str in [SaveManager.equipped_armor, SaveManager.equipped_boots, SaveManager.equipped_accessory]:
+		if id_str != "":
+			out.append(id_str)
+	return out
+
+
+func get_bonus_max_hp() -> int:
+	var bonus := 0
+	for rid in get_equipped_recipe_ids():
+		bonus += int(CreatureDatabase.get_recipe(rid).get("bonus_hp", 0))
+	return bonus
+
+
+func get_bonus_defense() -> int:
+	var bonus := 0
+	for rid in get_equipped_recipe_ids():
+		bonus += int(CreatureDatabase.get_recipe(rid).get("bonus_def", 0))
+	return bonus
+
+
+func get_bonus_attack() -> int:
+	var bonus := 0
+	for rid in get_equipped_recipe_ids():
+		bonus += int(CreatureDatabase.get_recipe(rid).get("bonus_atk", 0))
+	return bonus
+
+
+func get_bonus_speed() -> float:
+	var bonus := 0.0
+	for rid in get_equipped_recipe_ids():
+		bonus += float(CreatureDatabase.get_recipe(rid).get("bonus_spd", 0.0))
+	return bonus
+
+
+func get_drop_luck_bonus() -> float:
+	if SaveManager != null and SaveManager.equipped_accessory == "hunting_talisman":
+		return 0.20
+	return 0.0
+
+
+func sell_material(mat_id: String, qty: int) -> Dictionary:
+	if SaveManager == null or qty <= 0:
+		return {"ok": false, "earned": 0, "sold": 0}
+	var owned := SaveManager.get_material_count(mat_id)
+	var actual := mini(owned, qty)
+	if actual <= 0:
+		return {"ok": false, "earned": 0, "sold": 0}
+	var unit_price := int(CreatureDatabase.get_material(mat_id).get("price", 1))
+	var earned := actual * unit_price
+	SaveManager.consume_material(mat_id, actual)
+	SaveManager.coins += earned
+	SaveManager.save_game()
+	coins_updated.emit(SaveManager.coins)
+	inventory_updated.emit()
+	if SoundManager != null:
+		SoundManager.play_coin()
+	return {"ok": true, "earned": earned, "sold": actual}
+
+
+func sell_all_materials() -> Dictionary:
+	if SaveManager == null:
+		return {"ok": false, "earned": 0, "sold": 0}
+	var total_earned := 0
+	var total_sold := 0
+	for mat_id in SaveManager.materials.keys():
+		var qty := int(SaveManager.materials.get(mat_id, 0))
+		if qty <= 0 or not CreatureDatabase.MATERIALS.has(mat_id):
+			continue
+		var price := int(CreatureDatabase.get_material(mat_id).get("price", 1))
+		total_earned += qty * price
+		total_sold += qty
+		SaveManager.materials.erase(mat_id)
+	if total_sold <= 0:
+		return {"ok": false, "earned": 0, "sold": 0}
+	SaveManager.coins += total_earned
+	SaveManager.save_game()
+	coins_updated.emit(SaveManager.coins)
+	inventory_updated.emit()
+	if SoundManager != null:
+		SoundManager.play_coin()
+	return {"ok": true, "earned": total_earned, "sold": total_sold}
+
+
+func craft_recipe(recipe_id: String) -> String:
+	if SaveManager == null:
+		return "ERROR"
+	var recipe := CreatureDatabase.get_recipe(recipe_id)
+	if recipe.is_empty():
+		return "ERROR"
+	if recipe_id in SaveManager.crafted_items:
+		return "ALREADY_CRAFTED"
+	if SaveManager.level < int(recipe.get("min_level", 1)):
+		return "LOW_LEVEL"
+	var cost := int(recipe.get("coin_cost", 0))
+	if SaveManager.coins < cost:
+		return "NO_COINS"
+	var ingredients: Dictionary = recipe.get("ingredients", {})
+	for mat_id in ingredients:
+		if SaveManager.get_material_count(str(mat_id)) < int(ingredients[mat_id]):
+			return "NO_MATERIALS"
+
+	# Deduct materials & coins only after validation passes
+	for mat_id in ingredients:
+		SaveManager.consume_material(str(mat_id), int(ingredients[mat_id]))
+	SaveManager.coins -= cost
+	SaveManager.crafted_items.append(recipe_id)
+	equip_crafted_item(recipe_id)
+	SaveManager.save_game()
+	coins_updated.emit(SaveManager.coins)
+	inventory_updated.emit()
+	if SoundManager != null:
+		SoundManager.play_purchase()
+	return "SUCCESS"
+
+
+func equip_crafted_item(recipe_id: String) -> void:
+	if SaveManager == null or not (recipe_id in SaveManager.crafted_items):
+		return
+	var slot := str(CreatureDatabase.get_recipe(recipe_id).get("slot", ""))
+	match slot:
+		"armor":
+			SaveManager.equipped_armor = recipe_id
+		"boots":
+			SaveManager.equipped_boots = recipe_id
+		"accessory":
+			SaveManager.equipped_accessory = recipe_id
+
+
+func get_hunt_quest_progress(quest: Dictionary) -> int:
+	if SaveManager == null:
+		return 0
+	var qid := str(quest["id"])
+	if qid in SaveManager.completed_hunt_quests:
+		return int(quest["required"])
+	if quest["type"] == "collect":
+		return mini(int(quest["required"]), SaveManager.get_material_count(str(quest["target_id"])))
+	return mini(int(quest["required"]), int(SaveManager.hunt_quest_progress.get(qid, 0)))
+
+
+func claim_hunt_quest(quest_id: String) -> Dictionary:
+	if SaveManager == null or quest_id in SaveManager.completed_hunt_quests:
+		return {"ok": false}
+	var target_q: Dictionary = {}
+	for q in CreatureDatabase.HUNT_QUESTS:
+		if q["id"] == quest_id:
+			target_q = q
+			break
+	if target_q.is_empty():
+		return {"ok": false}
+	if get_hunt_quest_progress(target_q) < int(target_q["required"]):
+		return {"ok": false}
+
+	if target_q["type"] == "collect":
+		SaveManager.consume_material(str(target_q["target_id"]), int(target_q["required"]))
+
+	SaveManager.completed_hunt_quests.append(quest_id)
+	var r_coins := int(target_q["reward_coins"])
+	var r_xp := int(target_q["reward_xp"])
+	var r_mat := str(target_q.get("reward_mat", ""))
+	var r_qty := int(target_q.get("reward_qty", 0))
+	SaveManager.coins += r_coins
+	if r_mat != "" and r_qty > 0:
+		SaveManager.materials[r_mat] = int(SaveManager.materials.get(r_mat, 0)) + r_qty
+	SaveManager.save_game()
+	coins_updated.emit(SaveManager.coins)
+	inventory_updated.emit()
+
+	var player := get_tree().get_first_node_in_group("player") if get_tree() != null else null
+	if player != null and player.has_method("add_xp"):
+		player.add_xp(r_xp)
+		player.sync_from_save()
+
+	if SoundManager != null:
+		SoundManager.play_level_up()
+	return {"ok": true, "coins": r_coins, "xp": r_xp, "mat": r_mat, "qty": r_qty}
 
 
 ## Universal Global Graphics & Textures System
@@ -276,6 +476,13 @@ func apply_global_graphics_and_textures(scene_root: Node = null) -> void:
 	if target == null:
 		target = get_tree().current_scene
 	if target == null:
+		return
+
+	# Respect mission scenes that supply their own curated lighting, WorldEnvironment, and PBR materials
+	# while keeping Town, Ending, and Main Menu using the established global visual pipeline.
+	var scene_path: String = target.scene_file_path
+	if target.has_meta("preserve_mission_lighting") or scene_path.contains("mission_") or scene_path.ends_with("final_boss_arena.tscn"):
+		_configure_mission_shadows_only(target)
 		return
 		
 	# 1. WorldEnvironment Configuration
@@ -345,6 +552,16 @@ func apply_global_graphics_and_textures(scene_root: Node = null) -> void:
 	
 	# 3. Enhanced PBR Textures, Metallic Specular & High-Energy Emissives
 	_enhance_materials_recursive(target)
+
+
+func _configure_mission_shadows_only(node: Node) -> void:
+	var shadows_enabled := SaveManager.settings_shadows_enabled if SaveManager != null else true
+	if node is DirectionalLight3D:
+		var dir_light := node as DirectionalLight3D
+		dir_light.shadow_enabled = shadows_enabled
+		dir_light.directional_shadow_blend_splits = true
+	for child in node.get_children():
+		_configure_mission_shadows_only(child)
 
 
 func _configure_lights_recursive(node: Node) -> void:

@@ -20,14 +20,14 @@
 [ext_resource type="Script" uid="uid://d1rdp8lbeip1w" path="res://scripts/levels/open_world_terrain.gd" id="18_open_world"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_town"]
-sky_top_color = Color(0.32, 0.54, 0.86, 1)
-sky_horizon_color = Color(0.72, 0.78, 0.88, 1)
-sky_curve = 0.12
-ground_bottom_color = Color(0.18, 0.22, 0.18, 1)
-ground_horizon_color = Color(0.65, 0.7, 0.75, 1)
-ground_curve = 0.08
-sun_angle_max = 35.0
-sun_curve = 0.18
+sky_top_color = Color(0.24, 0.42, 0.72, 1)
+sky_horizon_color = Color(0.86, 0.72, 0.56, 1)
+sky_curve = 0.14
+ground_bottom_color = Color(0.14, 0.18, 0.14, 1)
+ground_horizon_color = Color(0.72, 0.65, 0.56, 1)
+ground_curve = 0.1
+sun_angle_max = 32.0
+sun_curve = 0.16
 
 [sub_resource type="Sky" id="Sky_town"]
 sky_material = SubResource("ProceduralSkyMaterial_town")
@@ -36,27 +36,27 @@ sky_material = SubResource("ProceduralSkyMaterial_town")
 background_mode = 2
 sky = SubResource("Sky_town")
 ambient_light_source = 3
-ambient_light_color = Color(0.2, 0.26, 0.4, 1)
-ambient_light_sky_contribution = 0.4
-ambient_light_energy = 0.48
+ambient_light_color = Color(0.26, 0.28, 0.38, 1)
+ambient_light_sky_contribution = 0.44
+ambient_light_energy = 0.54
 tonemap_mode = 3
-tonemap_exposure = 1.14
-tonemap_white = 1.05
+tonemap_exposure = 1.02
+tonemap_white = 1.08
 glow_enabled = true
-glow_intensity = 0.95
-glow_bloom = 0.42
+glow_intensity = 0.26
+glow_bloom = 0.08
 glow_blend_mode = 0
-glow_hdr_threshold = 0.68
-glow_hdr_scale = 1.8
+glow_hdr_threshold = 1.18
+glow_hdr_scale = 1.25
 fog_enabled = true
-fog_light_color = Color(0.4, 0.38, 0.5, 1)
-fog_density = 0.0022
-fog_aerial_perspective = 0.55
+fog_light_color = Color(0.76, 0.68, 0.6, 1)
+fog_density = 0.0044
+fog_aerial_perspective = 0.65
 fog_sky_affect = 0.35
 adjustment_enabled = true
-adjustment_brightness = 1.02
-adjustment_contrast = 1.22
-adjustment_saturation = 1.28
+adjustment_brightness = 1.0
+adjustment_contrast = 1.15
+adjustment_saturation = 1.16
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(44, 0.4, 44)
