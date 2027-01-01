@@ -1,0 +1,7 @@
+# SwordStrike — Known Issues & Environment Notes (`v5.6.1`)
+
+1. **`apksigner` / `JAVA_HOME` in Standalone Shell:** Checking APK signature via `apksigner.bat` requires `JAVA_HOME` to point to a JDK (e.g., Android Studio JBR) in the shell `PATH`; Godot `--export-debug` still signs the debug APK internally using the configured debug keystore, verified via `adb install -r` onto `CPH2717` (`Success`).
+2. **Android `aapt2` Warning (`themed_icon`):** `aapt2 dump badging` prints one non-fatal resource warning: `warn: resource com.godot.game:mipmap/themed_icon ... no such path exists` from Godot 4.7.2's default Android export template manifest; it does not affect installation, launcher icon rendering, or runtime execution on Android 16 (`targetSdk 36`).
+3. **Showcase Mode Cards (`FUTURE MODE 01`, `FUTURE MODE 02`):** Intentionally locked `Coming Soon` cards in the 4-mode hub (`main_menu.gd`) showcasing upcoming Survival Arena and Co-op Boss Raid modes while preventing premature launch.
+4. **Desktop Windowed Test Shutdown (`verify_combat_vfx.gd`):** Once during a multi-suite desktop windowed batch run, `verify_combat_vfx.gd` exited with `0xC0000005` (`-1073741819`) *after* printing `ALL COMBAT VFX CHECKS PASSED`; re-running `verify_combat_vfx.gd` exited `0` cleanly, and Android GLES 3.2 runtime showed zero crashes.
+5. **Dual Duplicate Subproject Folders (`Mobile_RPG/`, `gg-prototype-game/gg-prototype-game/`):** Preserved untouched in workspace and cleanly excluded from Godot's resource scanner via `.gdignore`.

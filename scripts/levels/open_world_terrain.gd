@@ -416,7 +416,8 @@ func _scatter_world_landmarks() -> void:
 			continue
 		var py = get_terrain_height(px, pz)
 		var scale_b = rng.randf_range(0.75, 2.15)
-		TownEnvAssets.add_natural_rock_outcrop(landmarks_node, Vector3(px, py, pz), scale_b, rng, true)
+		var r_node := TownEnvAssets.add_natural_rock_outcrop(landmarks_node, Vector3(px, py, pz), scale_b, rng, dist < 140.0, false, 115.0)
+		r_node.add_to_group("perf_decor_rock")
 		
 	# 6. Scatter 195+ Detailed 3D Trees across varied biomes (Oak, Alpine Pine, Golden Birch, Crimson Maple)
 	for i in range(195):
@@ -429,18 +430,23 @@ func _scatter_world_landmarks() -> void:
 		var py = get_terrain_height(px, pz)
 		var tree_scale = rng.randf_range(0.88, 1.34)
 		var tree_type = rng.randi_range(0, 11)
+		var near_town: bool = dist <= 62.0
+		var tree_vis: float = 250.0 if dist <= 85.0 else 185.0
+		var t_node: Node3D = null
 		if tree_type <= 3:
-			TownEnvAssets.add_town_oak(landmarks_node, Vector3(px, py, pz), tree_scale, rng, true)
+			t_node = TownEnvAssets.add_town_oak(landmarks_node, Vector3(px, py, pz), tree_scale, rng, dist < 165.0, null, near_town, tree_vis)
 		elif tree_type <= 6:
-			TownEnvAssets.add_town_pine(landmarks_node, Vector3(px, py, pz), tree_scale, rng, true)
+			t_node = TownEnvAssets.add_town_pine(landmarks_node, Vector3(px, py, pz), tree_scale, rng, dist < 165.0, near_town, tree_vis)
 		elif tree_type <= 8:
-			TownEnvAssets.add_sakura_tree(landmarks_node, Vector3(px, py, pz), tree_scale * 0.96, rng, true)
+			t_node = TownEnvAssets.add_sakura_tree(landmarks_node, Vector3(px, py, pz), tree_scale * 0.96, rng, dist < 165.0, near_town, tree_vis)
 		elif tree_type == 9:
-			TownEnvAssets.add_bamboo_clump(landmarks_node, Vector3(px, py, pz), tree_scale, rng, false)
+			t_node = TownEnvAssets.add_bamboo_clump(landmarks_node, Vector3(px, py, pz), tree_scale, rng, false, false, 130.0)
 		elif tree_type == 10:
-			TownEnvAssets.add_town_birch_or_maple(landmarks_node, Vector3(px, py, pz), tree_scale, false, rng, true)
+			t_node = TownEnvAssets.add_town_birch_or_maple(landmarks_node, Vector3(px, py, pz), tree_scale, false, rng, dist < 165.0, near_town, tree_vis)
 		else:
-			TownEnvAssets.add_town_birch_or_maple(landmarks_node, Vector3(px, py, pz), tree_scale * 0.95, true, rng, true)
+			t_node = TownEnvAssets.add_town_birch_or_maple(landmarks_node, Vector3(px, py, pz), tree_scale * 0.95, true, rng, dist < 165.0, near_town, tree_vis)
+		if t_node != null:
+			t_node.add_to_group("perf_foliage_tree")
 			
 	# 7. Scatter 170+ Organic Multi-Lobe Bushes & Foliage Clusters
 	for i in range(170):
@@ -451,7 +457,9 @@ func _scatter_world_landmarks() -> void:
 		if absf(px) < 4.8 or absf(pz) < 4.8:
 			continue
 		var py = get_terrain_height(px, pz)
-		TownEnvAssets.add_natural_bush(landmarks_node, Vector3(px, py, pz), rng.randf_range(0.78, 1.35), rng, false)
+		var b_node := TownEnvAssets.add_natural_bush(landmarks_node, Vector3(px, py, pz), rng.randf_range(0.78, 1.35), rng, false, false, 85.0)
+		if b_node != null:
+			b_node.add_to_group("perf_foliage_bush")
 		
 	# 8. Batched MultiMesh Meadow Grass & Colorful Alpine Flower Tufts (zero black backfaces)
 	var grass_xforms: Array[Transform3D] = []
@@ -466,9 +474,12 @@ func _scatter_world_landmarks() -> void:
 		var gs = rng.randf_range(0.88, 1.60)
 		var gb := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(gs, gs * rng.randf_range(0.85, 1.25), gs))
 		grass_xforms.append(Transform3D(gb, Vector3(px, py, pz)))
-	TownEnvAssets.build_stylized_grass_multimesh(
+	var ow_grass := TownEnvAssets.build_stylized_grass_multimesh(
 		landmarks_node, "OpenWorldGrass", grass_xforms, Color(0.16, 0.34, 0.14), Color(0.32, 0.54, 0.22), 0.38, 0.52
 	)
+	if ow_grass != null:
+		ow_grass.visibility_range_end = 58.0
+		ow_grass.add_to_group("perf_foliage_grass")
 
 	var flower_colors = [
 		Color(0.90, 0.25, 0.25, 1.0),
@@ -490,7 +501,10 @@ func _scatter_world_landmarks() -> void:
 		var fb := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * fs)
 		flower_xforms.append(Transform3D(fb, Vector3(px, py, pz)))
 		flower_cols.append(flower_colors[rng.randi_range(0, flower_colors.size() - 1)])
-	TownEnvAssets.build_flower_multimesh(landmarks_node, "OpenWorldFlowers", flower_xforms, flower_cols)
+	var ow_flowers := TownEnvAssets.build_flower_multimesh(landmarks_node, "OpenWorldFlowers", flower_xforms, flower_cols)
+	if ow_flowers != null:
+		ow_flowers.visibility_range_end = 50.0
+		ow_flowers.add_to_group("perf_foliage_grass")
 
 
 ## Granite Boulder with physical collision shape

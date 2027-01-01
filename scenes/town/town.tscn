@@ -446,7 +446,7 @@ shape = SubResource("CylinderShape3D_fountain")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 light_color = Color(1, 0.75, 0.28, 1)
 light_energy = 2.4
-shadow_enabled = true
+shadow_enabled = false
 omni_range = 14.0
 
 [node name="StreetNS" type="MeshInstance3D" parent="Terrain" unique_id=906601609]

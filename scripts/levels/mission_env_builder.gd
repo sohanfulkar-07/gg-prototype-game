@@ -252,7 +252,10 @@ static func add_organic_bush(parent: Node3D, pos: Vector3, scale_f: float,
 		sm.material = pf["mat"]
 		m.mesh = sm
 		m.position = pf["pos"]
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.visibility_range_end = 75.0
 		root_node.add_child(m)
+	root_node.add_to_group("perf_foliage_bush")
 
 	if has_collision:
 		var col := CollisionShape3D.new()
@@ -312,6 +315,8 @@ static func build_grass_multimesh(parent: Node3D, transforms: Array[Transform3D]
 	mmi.name = "GrassField"
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = 56.0
+	mmi.add_to_group("perf_foliage_grass")
 	parent.add_child(mmi)
 	return mmi
 
@@ -385,6 +390,8 @@ static func add_detailed_oak_tree(parent: Node3D, pos: Vector3, scale_f: float,
 		fol.position = cl["pos"]
 		root_node.add_child(fol)
 
+	root_node.add_to_group("perf_foliage_tree")
+	TownEnvAssets._bake_child_meshes(root_node, "m_oak_" + str(bark_mat.get_instance_id()) + "_" + str(leaf_mid.get_instance_id()), false, 145.0)
 	if has_collision:
 		var col := CollisionShape3D.new()
 		var shape := CylinderShape3D.new()
@@ -431,6 +438,8 @@ static func add_detailed_pine_tree(parent: Node3D, pos: Vector3, scale_f: float,
 		cone.rotation.y = tier * 0.55
 		root_node.add_child(cone)
 
+	root_node.add_to_group("perf_foliage_tree")
+	TownEnvAssets._bake_child_meshes(root_node, "m_pine_" + str(bark_mat.get_instance_id()) + "_" + str(needle_dark.get_instance_id()), false, 155.0)
 	if has_collision:
 		var col := CollisionShape3D.new()
 		var shape := CylinderShape3D.new()
@@ -524,6 +533,8 @@ static func add_rock_cluster(parent: Node3D, pos: Vector3, scale_f: float,
 	main_rock.mesh = m_sph
 	main_rock.position = Vector3(0, 0.45, 0)
 	main_rock.rotation = Vector3(rng.randf_range(-0.2, 0.2), rng.randf_range(0, TAU), rng.randf_range(-0.2, 0.2))
+	main_rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	main_rock.visibility_range_end = 95.0
 	root_node.add_child(main_rock)
 
 	var sub_rock := MeshInstance3D.new()
@@ -536,6 +547,8 @@ static func add_rock_cluster(parent: Node3D, pos: Vector3, scale_f: float,
 	sub_rock.mesh = s_sph
 	sub_rock.position = Vector3(0.65, 0.28, 0.35)
 	sub_rock.rotation = Vector3(0.3, 0.8, -0.2)
+	sub_rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sub_rock.visibility_range_end = 95.0
 	root_node.add_child(sub_rock)
 
 	if accent_mat != null:
@@ -548,7 +561,10 @@ static func add_rock_cluster(parent: Node3D, pos: Vector3, scale_f: float,
 		c_mesh.material = accent_mat
 		cap.mesh = c_mesh
 		cap.position = Vector3(-0.05, 0.92, 0.05)
+		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cap.visibility_range_end = 95.0
 		root_node.add_child(cap)
+	root_node.add_to_group("perf_decor_rock")
 
 	if has_collision:
 		var col := CollisionShape3D.new()
@@ -964,5 +980,8 @@ static func add_ambient_particles(parent: Node3D, node_name: String, pos: Vector
 	curve.add_point(Vector2(0.4, 1.0))
 	curve.add_point(Vector2(1.0, 0.0))
 	p.scale_amount_curve = curve
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.set_meta("base_amount", amount)
+	p.add_to_group("perf_particle_emitter")
 	parent.add_child(p)
 	return p

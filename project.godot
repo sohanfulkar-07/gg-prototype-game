@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 SaveManager="*res://autoload/save_manager.gd"
 GameManager="*res://autoload/game_manager.gd"
 SoundManager="*res://autoload/sound_manager.gd"
+PerformanceManager="*res://autoload/performance_manager.gd"
 ControlLayoutManager="*res://scripts/ui/control_layout_manager.gd"
 
 [display]
@@ -90,6 +91,6 @@ rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_3d=1
-quality/shadow_atlas/size=2048
+anti_aliasing/quality/msaa_3d=0
+quality/shadow_atlas/size=1536
 quality/shadows/soft_shadow_filter_quality=1

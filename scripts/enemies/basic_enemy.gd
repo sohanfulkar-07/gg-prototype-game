@@ -47,11 +47,17 @@ var _target_player: Node3D = null
 # Initial materials for hurt flash
 var _original_material: Material = null
 var _walk_cycle_time: float = 0.0
+var _spawn_origin: Vector3 = Vector3.ZERO
+var _patrol_target: Vector3 = Vector3.ZERO
+var _patrol_wait_timer: float = 0.8
+var _attack_seq: int = 0
 
 
 func _ready() -> void:
 	add_to_group("enemy")
 	current_hp = max_hp
+	_spawn_origin = global_position
+	_patrol_target = _spawn_origin
 
 	var tier := "basic"
 	if max_hp >= 75:
@@ -109,7 +115,7 @@ func _physics_process(delta: float) -> void:
 
 func _process_procedural_animation(delta: float) -> void:
 	var horizontal_speed = Vector2(velocity.x, velocity.z).length()
-	if horizontal_speed > 0.2 and current_state == State.CHASE:
+	if horizontal_speed > 0.2 and (current_state == State.CHASE or current_state == State.IDLE):
 		_walk_cycle_time += delta * horizontal_speed * 4.5
 		var stride = sin(_walk_cycle_time) * 0.32
 		if left_leg != null:
@@ -150,10 +156,10 @@ func _update_ai_state(delta: float) -> void:
 	
 	match current_state:
 		State.IDLE:
-			velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
-			velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
 			if dist_to_player <= detection_range:
 				current_state = State.CHASE
+			else:
+				_update_idle_patrol(delta)
 
 		State.CHASE:
 			if dist_to_player <= attack_range:
@@ -164,15 +170,7 @@ func _update_ai_state(delta: float) -> void:
 			elif dist_to_player > detection_range + 3.0:
 				current_state = State.IDLE
 			else:
-				# Move toward player
-				var move_dir = player_dir.normalized()
-				velocity.x = move_dir.x * move_speed
-				velocity.z = move_dir.z * move_speed
-				
-				# Face direction of movement
-				if move_dir.length() > 0.1 and visuals != null:
-					var target_rot = atan2(-move_dir.x, -move_dir.z)
-					visuals.rotation.y = lerp_angle(visuals.rotation.y, target_rot, rotation_speed * delta)
+				_update_chase_movement(delta, dist_to_player, player_dir)
 
 		State.HURT:
 			# Decelerate knockback
@@ -188,26 +186,84 @@ func _update_ai_state(delta: float) -> void:
 
 
 ## Executes enemy melee strike with visual telegraph and active damage window
+func _update_idle_patrol(delta: float) -> void:
+	var to_target := _patrol_target - global_position
+	to_target.y = 0.0
+	if to_target.length() <= 0.35:
+		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+		_patrol_wait_timer -= delta
+		if _patrol_wait_timer <= 0.0:
+			var angle := randf() * TAU
+			var radius := randf_range(0.8, 2.4)
+			_patrol_target = _spawn_origin + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+			_patrol_wait_timer = randf_range(1.2, 2.6)
+	else:
+		var dir := to_target.normalized()
+		var patrol_speed := move_speed * 0.45
+		velocity.x = dir.x * patrol_speed
+		velocity.z = dir.z * patrol_speed
+		if visuals != null:
+			var target_rot = atan2(-dir.x, -dir.z)
+			visuals.rotation.y = lerp_angle(visuals.rotation.y, target_rot, rotation_speed * 0.6 * delta)
+
+
+func _get_separation_offset() -> Vector3:
+	if get_tree() == null:
+		return Vector3.ZERO
+	var push := Vector3.ZERO
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node == self or not (node is Node3D):
+			continue
+		var diff := global_position - (node as Node3D).global_position
+		diff.y = 0.0
+		var dist := diff.length()
+		if dist > 0.01 and dist < 1.35:
+			push += diff.normalized() * ((1.35 - dist) / 1.35)
+	return push.limit_length(1.2)
+
+
+func _update_chase_movement(delta: float, _dist_to_player: float, player_dir: Vector3) -> void:
+	if player_dir.length() < 0.001:
+		return
+	var desired_dir := (player_dir.normalized() + _get_separation_offset() * 0.6).normalized()
+	velocity.x = desired_dir.x * move_speed
+	velocity.z = desired_dir.z * move_speed
+	if visuals != null:
+		var look_dir := player_dir.normalized()
+		var target_rot = atan2(-look_dir.x, -look_dir.z)
+		visuals.rotation.y = lerp_angle(visuals.rotation.y, target_rot, rotation_speed * delta)
+
+
 func _perform_attack() -> void:
 	current_state = State.ATTACK
+	_attack_seq += 1
+	var seq := _attack_seq
 	_cooldown_timer = attack_cooldown
-	
+
 	# Face player before striking
 	if _target_player != null and visuals != null:
-		var dir = (_target_player.global_position - global_position).normalized()
-		visuals.rotation.y = atan2(-dir.x, -dir.z)
+		var dir = (_target_player.global_position - global_position)
+		dir.y = 0.0
+		if dir.length() > 0.01:
+			dir = dir.normalized()
+			visuals.rotation.y = atan2(-dir.x, -dir.z)
 
 	# Telegraph attack (windup)
 	var tween = create_tween()
 	tween.tween_property(visuals, "position:y", 0.3, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_property(visuals, "position:y", 0.0, 0.1).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_IN)
-	
-	# Activate hitbox mid-swing
+
+	# Activate hitbox mid-swing, guarded against stun or death during windup
 	get_tree().create_timer(0.15).timeout.connect(func():
+		if not is_instance_valid(self) or seq != _attack_seq or current_state != State.ATTACK:
+			return
 		_set_attack_hitbox_active(true)
 		get_tree().create_timer(0.15).timeout.connect(func():
+			if not is_instance_valid(self):
+				return
 			_set_attack_hitbox_active(false)
-			if current_state != State.DEATH and current_state != State.HURT:
+			if seq == _attack_seq and current_state == State.ATTACK:
 				current_state = State.CHASE
 		)
 	)
@@ -242,6 +298,8 @@ func take_damage(amount: int, knockback_dir: Vector3 = Vector3.ZERO) -> void:
 	if current_hp <= 0:
 		die()
 	else:
+		_attack_seq += 1
+		_set_attack_hitbox_active(false)
 		current_state = State.HURT
 		_hurt_timer = 0.25
 
@@ -256,7 +314,7 @@ func _flash_hurt() -> void:
 	body_mesh.set_surface_override_material(0, flash_mat)
 	
 	get_tree().create_timer(0.12).timeout.connect(func():
-		if body_mesh != null:
+		if is_instance_valid(self) and body_mesh != null:
 			body_mesh.set_surface_override_material(0, _original_material)
 	)
 
@@ -266,6 +324,7 @@ func die() -> void:
 	if current_state == State.DEATH:
 		return
 	current_state = State.DEATH
+	_attack_seq += 1
 	enemy_died.emit()
 	if SoundManager != null:
 		SoundManager.play_enemy_death()

@@ -1,8 +1,8 @@
 # SWORDSTRIKE — MANDATORY VERSION TRACKING RULE
 
 **Current Official Game Name:** `SwordStrike`  
-**Current Official Version:** `5.5.0`  
-**Current Android Version Code:** `50500`  
+**Current Official Version:** `5.6.1`  
+**Current Android Version Code:** `50601`  
 **Official APK Directory:** `build/android/`  
 **APK Naming Convention:** `SwordStrike_v[VERSION]_debug.apk`  
 
@@ -41,31 +41,45 @@ For **EVERY** future development task, feature addition, bug fix, UI modificatio
 ## Current Status & Artifact Targets
 
 * **Game Name:** `SwordStrike`
-* **Version:** `5.5.0`
+* **Version:** `5.6.1`
 * **Target Engine:** Godot Engine 4.7.2 (stable.official)
 * **Android Package Name:** `com.sohanfulkar.swordstrike`
-* **Android Version Code:** `50500`
+* **Android Version Code:** `50601`
   * Exported and verified `build/android/SwordStrike_v5.3.55_debug.apk` (`versionCode 50355`).
 
 ---
 
 ## Version History & Detailed Changelog
 
+### [v5.6.1] - 2026-12-06
+* **Master Polish, Save Hardening, Combat AI Differentiation & End-to-End Verification:**
+  * **Save System Integrity (`autoload/save_manager.gd`):** Implemented atomic temporary-file staging (`user://save_game.json.tmp` -> rename), rolling `.bak` backup retention (`user://save_game.json.bak`) with automatic corruption fallback recovery in `load_game()`, `save_version = 2` tagging, and clamped bounds sanitization on loaded currency/XP/HP/stats.
+  * **Shop Touch Debounce (`scripts/ui/shop_dialog.gd`):** Added `_purchase_locked` and `150ms` touch debounce inside `_on_buy_pressed()` to prevent accidental double-tap purchases on mobile screens.
+  * **Enemy & Boss Combat AI Polish (`scripts/enemies/*.gd`, `scripts/bosses/final_boss.gd`):** Guarded deferred attack/hurt callbacks against stun/death/cinematic interruption (`_attack_seq` / `_action_seq`), added idle spawn patrol + enemy neighbor separation, added lateral duelist flanking & 2-strike combos to `StrongEnemy`, added telegraphed `2.6m` AoE heavy slam to `EliteEnemy`, added `0.32s` crouch telegraph to `FinalBoss` dash charge, and added `FinalBoss` Phase 2 Enrage (`<= 50% HP`).
+  * **Workspace & Verification (`Mobile_RPG/.gdignore`, `README.md`, `verify_full_game_flow.gd`):** Silenced duplicate subproject scanner warnings, updated documentation to `5.6.1`, verified all 7 automated Godot suites (`EXIT=0`), and exported + live-tested `SwordStrike_v5.6.1_debug.apk` (`versionCode 50601`) on `CPH2717`.
+
+### [v5.6.0] - 2026-12-06
+* **Complete Android Performance, Thermal & Battery Optimization:**
+  * **Mesh Merging, Prefab Caching & Distance Culling (scripts/town/town_env_assets.gd, scripts/levels/open_world_terrain.gd, scripts/levels/mission_env_builder.gd):** Baked multi-node trees, bushes, lanterns, fences, and edging stones into cached multi-surface ArrayMesh templates with shadow culling (SHADOW_CASTING_SETTING_OFF on distant/small foliage & rocks) and distance isibility_range_end, cutting Town_OpenWorld draw calls from 9,099 -> 3,859 (-57.6%), shadow-casting meshes from 5,215 -> 1,512 (-71.0%), static memory from 152.9 MB -> 133.6 MB, and Mission1_Forest draw calls from 4,335 -> 1,998 (-53.9%).
+  * **Lighting, Shadow & Post-Processing Discipline (scenes/town/town.tscn, utoload/game_manager.gd, project.godot):** Eliminated FountainCoreLight 6-pass OmniLight cubemap shadows in Town, balanced HDR glow intensity & directional shadow split/atlas sizing, and disabled forced 2x MSAA on default mobile launches.
+  * **Audio, Creature AI & Zombie I/O Optimization (utoload/sound_manager.gd, scripts/ecosystem/creature_entity.gd, scripts/modes/zombie_wasteland_arena.gd):** Added background/pause/mute gating to SoundManager procedural synthesis, 3-tier distance throttling/sleep (> 135m) on Open-World wildlife, pooled tracer/spark VFX in Zombie Arena, preset-scaled wave limits, and removed per-kill synchronous JSON disk writes.
+  * **Mobile Graphics Presets, FPS Caps & Adaptive Performance (utoload/performance_manager.gd, utoload/save_manager.gd, scripts/ui/settings_modal.gd):** Added PerformanceManager autoload with device-aware defaults (Battery Saver 30 FPS / Balanced 45 FPS / Performance 60 FPS / Custom), viewport resolution scaling (.65–1.0x), shadow quality/distance, effects/foliage/particle/texture/AA/AO/view-distance controls, hysteresis-guarded adaptive throttling, and full scrollable UI integration inside SettingsModal.
+  * Exported and verified Builds/Android/SwordStrike_v5.6.0_debug.apk (ersionCode 50600, mirrored to uild/android/SwordStrike_v5.6.0_debug.apk).
 ### [v5.5.0] - 2026-12-06
 * **Last Hope: Wasteland Sniper & Outpost Defense (Zombie Mode Integration):**
   * **Standalone Wasteland Sniper & Camp Defense Arena (scenes/modes/zombie_wasteland_arena.tscn, scripts/modes/zombie_wasteland_arena.gd):** Integrated a complete desert-wasteland sniper overlook and survivor barricade defense mode inside Option 2 (Zombie Mode) without altering SwordStrike's Adventure Mode, Town, OpenWorld Wildlife, or core Hero combat fundamentals.
   * **Tactical Sniper Optic & Slow-Mo Kill-Shot Camera:** Added toggleable 2x/4x/6x first-person sniper scope (Right-Click / F / SCOPE button), pinpoint Headshot (2.5x CRIT HEADSHOT!) detection, rangefinder HUD readout, golden ballistic tracers, reload cycle, and brief slow-motion kill-shot camera on long-range headshots, multi-kills, and boss finishers.
   * **Interactive Fuel Barrels & Support Cards:** Added 6 respawning red explosive canyon fuel barrels (_detonate_barrel) plus [1] SHOCK BOLT, [2] AIRSTRIKE BARRAGE, and [3] FIELD MEDKIT tactical support card abilities.
   * **4 Wasteland Undead Archetypes (scripts/modes/zombie_wasteland_enemy.gd):** Built procedural *Wasteland Shambler*, weaving *Feral Sprinter*, armored *Hazmat Juggernaut*, and giant *Mutant Colossus* wave bosses, each compatible with both sniper headshots and SwordStrike melee combos.
-  * **Camp Staging Screen, Rifle Upgrades & Persistence (scenes/modes/zombie_mode_landing.tscn, scripts/modes/zombie_mode_landing.gd, utoload/save_manager.gd, utoload/sound_manager.gd, scripts/ui/game_mode_config.gd, scripts/ui/mode_artwork_generator.gd):** Upgraded Zombie Mode key art and staging screen with Tier 1–3 Sniper Rifle upgrades (*Rustborn Carbine*, *Desert Longbow DMR*, *Ashbreaker Heavy .50*), standalone best wave / kills / high score tracking, shared coin rewards, and dedicated sniper/explosion/headshot/reload SFX.
-  * Exported and verified Builds/Android/SwordStrike_v5.5.0_debug.apk (ersionCode 50500, mirrored to uild/android/SwordStrike_v5.5.0_debug.apk).
+  * **Camp Staging Screen, Rifle Upgrades & Persistence (scenes/modes/zombie_mode_landing.tscn, scripts/modes/zombie_mode_landing.gd, utoload/save_manager.gd, utoload/sound_manager.gd, scripts/ui/game_mode_config.gd, scripts/ui/mode_artwork_generator.gd):** Upgraded Zombie Mode key art and staging screen with Tier 1–3 Sniper Rifle upgrades (*Rustborn Carbine*, *Desert Longbow DMR*, *Ashbreaker Heavy .50*), standalone best wave / kills / high score tracking, shared coin rewards, and dedicated sniper/explosion/headshot/reload SFX.
+  * Exported and verified Builds/Android/SwordStrike_v5.5.0_debug.apk (ersionCode 50500, mirrored to uild/android/SwordStrike_v5.5.0_debug.apk).
 ### [v5.4.1] - 2026-12-06
 * **Landscape, Castle Architecture, Mission Vista, UI & Audio Overhaul (Shadows Continuation):**
   * **Craggy Mountain Rings & Open-World Biomes (scripts/levels/mission_env_builder.gd, scripts/levels/open_world_terrain.gd):** Replaced triangular pyramid mountain rings with dual overlapping multi-ridge craggy peaks; added terraced eastern hillsides, snow-capped volcanic peak ((-28, -275)), feudal biome vertex palette, Vermilion Lacquered *Taiko-Bashi* Footbridge with stone lanterns, and northern *Senbon-Torii* approach.
   * **Town Castle Yagura Watchtowers, Roofs & Wet-Slate Plaza (scripts/town/town_env_assets.gd, scripts/characters/character_rig_builder.gd):** Upgraded corner towers into double-tiered slate *Yagura* watchtowers with *shikkui* upper levels and crimson banners, deepened wet-slate *ishidatami* plaza contrast, fixed symmetric building roofs/eaves without floating finials, removed duplicate enemy/boss rig declarations, and toned sunlit linen/straw materials.
   * **Mission 1–3 & Crimson Eclipse Arena (scripts/levels/mission_1_forest.gd, scripts/levels/mission_2_ruins.gd, scripts/levels/mission_3_dungeon.gd, scripts/bosses/final_boss_arena.gd):** Added forest stream stepping stones, bamboo shrine posts & high canopy sunbeams; shifted Mission 2 to misty autumn twilight slate crags with crimson *nobori* banners and drifting maple embers; gave Mission 3 rain-slick wet basalt floor reflections, *kawara* wall eaves & lightweight diagonal night rain GPUParticles3D; crowned Final Boss Arena with a massive **Crimson Blood-Moon Eclipse** above the northern Torii Gate.
-  * **UI & Audio Polish (scripts/ui/ui_theme_helper.gd, utoload/sound_manager.gd):** Deepened sumi-ink obsidian & vermilion-lacquer UI accent tones, added katana harmonic shimmer and play_rain_chime() Hirajoshi accent.
-  * Exported and verified Builds/Android/SwordStrike_v5.4.1_debug.apk (ersionCode 50401, mirrored to uild/android/SwordStrike_v5.4.1_debug.apk).
+  * **UI & Audio Polish (scripts/ui/ui_theme_helper.gd, utoload/sound_manager.gd):** Deepened sumi-ink obsidian & vermilion-lacquer UI accent tones, added katana harmonic shimmer and play_rain_chime() Hirajoshi accent.
+  * Exported and verified Builds/Android/SwordStrike_v5.4.1_debug.apk (ersionCode 50401, mirrored to uild/android/SwordStrike_v5.4.1_debug.apk).
 ### [v5.4.0] - 2026-12-05
 * **Major Feudal-Shadows Visual, Character, Architecture & Audio Overhaul (Phases 1–10):**
   * **Player & All NPC Upgrades (`scripts/characters/character_rig_builder.gd`):** Redesigned Hero with obsidian-lacquered *do* lamellar chestplates, 3-tier stacked crimson/black *sode* pauldrons, 4-panel *kusazuri* thigh armor, crimson *obi* sash, back *wakizashi*, warrior headband tails, and circular carved *tsuba* broadsword; upgraded Guard (horned *kabuto* + *menpo* mask + *naginata*), Villager (bamboo conical *kasa* hat), Elder (*haori* + *shakujo* lantern staff), Beastmaster, King, Princess, and Brother.
@@ -134,8 +148,8 @@ For **EVERY** future development task, feature addition, bug fix, UI modificatio
   * **Shared Procedural Environment Builder (scripts/levels/mission_env_builder.gd):**
     * Added cached FastNoiseLite seamless albedo + bump-derived normal textures with world-space triplanar mapping for GL Compatibility (PC & Android).
     * Built sculpted terrain generator with vertex-colored biome blending, 360-degree distant mountain ring builder, single-draw-call MultiMeshInstance3D grass tufts, multi-species organic trees (oaks, pines, gnarled ruins trees), faceted boulder clusters, fallen mossy logs with mushrooms, ruined stone pillars/archways, fire braziers, trail lanterns, Aether crystal clusters, and CPUParticles3D atmospheric motes.
-  * **Preserved Town & Mission-Specific Lighting (utoload/game_manager.gd):**
-    * Preserved custom WorldEnvironment, DirectionalLight3D, and PBR materials on mission levels (mission_1_forest, mission_2_ruins, mission_3_dungeon, inal_boss_arena) while keeping Town, Ending, and Main Menu unchanged.
+  * **Preserved Town & Mission-Specific Lighting (utoload/game_manager.gd):**
+    * Preserved custom WorldEnvironment, DirectionalLight3D, and PBR materials on mission levels (mission_1_forest, mission_2_ruins, mission_3_dungeon, inal_boss_arena) while keeping Town, Ending, and Main Menu unchanged.
   * **Mission 1 — Forest (scenes/levels/mission_1_forest.tscn, scripts/levels/mission_1_forest.gd):**
     * Replaced flat stacked ground slabs with continuous sculpted forest terrain, curved dirt trail, eastern woodland stream + cliff waterfall cascade + mist, 4-pillar Aether Shrine, trail guide lanterns, organic oaks/pines/shrubs, 540 batched grass tufts, fireflies, falling leaves, and misty forest mountain skyline.
   * **Mission 2 — Ruins (scenes/levels/mission_2_ruins.tscn, scripts/levels/mission_2_ruins.gd):**
@@ -151,48 +165,48 @@ For **EVERY** future development task, feature addition, bug fix, UI modificatio
 ### [v5.3.50] - 2026-11-05
 * **AAA-Quality Visual Overhaul & Lighting Hierarchy (Matched Cinematic Reference):**
   * **Radiant HDR Bloom & Emissive Core Glow:**
-    * Dramatically amplified glow_intensity to  .95 (up to 1.05 in boss arena) and glow_bloom to  .42 -  .45 with additive blend mode (glow_blend_mode = 0) and lower HDR threshold (glow_hdr_threshold = 0.68, scale 1.8).
+    * Dramatically amplified glow_intensity to .95 (up to 1.05 in boss arena) and glow_bloom to .42 - .45 with additive blend mode (glow_blend_mode = 0) and lower HDR threshold (glow_hdr_threshold = 0.68, scale 1.8).
     * Produces the signature blinding radiant glow halo around fire, energy cores, and magical shrines.
   * **High-Contrast Warm / Cool Color Temperature Harmony:**
-    * Deep, inky ambient shadows with cool slate-blue ambient color (Color(0.20, 0.26, 0.40, 1)) and reduced ambient fill energy (mbient_light_energy = 0.48), creating dramatic chiaroscuro contrast.
+    * Deep, inky ambient shadows with cool slate-blue ambient color (Color(0.20, 0.26, 0.40, 1)) and reduced ambient fill energy (mbient_light_energy = 0.48), creating dramatic chiaroscuro contrast.
     * Warm radiant golden key lighting (Color(1.0, 0.92, 0.78, 1), energy 1.45) and intense orange/amber emissive braziers and cores.
     * Electric cyan/teal accent reflections across water, lapis runes, and magical crystals.
   * **Town Plaza Fountain Radiant Core:**
-    * Converted town fountain finial into an ethereal radiant core with golden luminescence (emission_energy_multiplier = 7.5, metallic  .92, roughness  .15, specular  .95).
+    * Converted town fountain finial into an ethereal radiant core with golden luminescence (emission_energy_multiplier = 7.5, metallic .92, roughness .15, specular .95).
     * Added high-intensity warm FountainCoreLight (OmniLight3D, energy 2.4, range 14.0m, shadow casting).
     * Polished aqua fountain water with sharp specular reflection (oughness = 0.03, metallic = 0.35, metallic_specular = 1.0).
   * **Metallic PBR & Specular Highlights:**
     * Refined PBR metallic and roughness across metals (metallic = 0.88 - 0.92, metallic_specular = 0.90, oughness = 0.15 - 0.35) and polished stone surfaces.
   * **ACES Filmic Dynamic Range & Color Grading:**
     * Tuned ACES tonemapper exposure to 1.14 and white point to 1.05.
-    * Integrated environment color grading adjustment (djustment_contrast = 1.22, djustment_saturation = 1.28, djustment_brightness = 1.02).
+    * Integrated environment color grading adjustment (djustment_contrast = 1.22, djustment_saturation = 1.28, djustment_brightness = 1.02).
   * **Universal Cross-Level Enforcement (GameManager):**
-    * Updated pply_global_graphics_and_textures() in utoload/game_manager.gd to dynamically enforce the AAA visual pipeline across town, all missions (1-3), boss arena, town ending, and main menu.
+    * Updated pply_global_graphics_and_textures() in utoload/game_manager.gd to dynamically enforce the AAA visual pipeline across town, all missions (1-3), boss arena, town ending, and main menu.
 ### [v5.3.49] - 2026-11-05
 * **Town Plaza Fountain 1/3rd Resizing:**
   * Scaled central town fountain dimensions uniformly to exactly 1/3rd of previous footprint.
   * Basin radius reduced from 3.4m to 1.13m, pedestal height from 2.4m to 0.8m, collision cylinder radius from 3.4m to 1.13m.
   * Significantly improves plaza walkability, open-air feeling, and town square visual balance.
 * **Universal Photorealistic Graphics & PBR Across All Levels & Boss Fights:**
-  * Upgraded all 5 missions and boss arenas (mission_1_forest, mission_2_ruins, mission_3_dungeon, inal_boss_arena, 	own_ending, main_menu_environment):
+  * Upgraded all 5 missions and boss arenas (mission_1_forest, mission_2_ruins, mission_3_dungeon, inal_boss_arena, 	own_ending, main_menu_environment):
     * Dynamic Procedural Sky tailored to each biome (emerald canopy forest, twilight amber ruins, indigo dungeon void, abyssal boss arena, dawn celebration).
     * ACES Filmic tonemapping (	onemap_mode = 3, exposure 1.05, white 1.2).
     * HDR Bloom and Glow (glow_intensity = 0.35 - 0.50, glow_bloom = 0.12 - 0.22).
     * Biome-calibrated volumetric depth fog and aerial perspective.
-    * 3-tier cascaded directional shadow splits ( .08, 0.22, 0.55, blend splits enabled, max distance 180m).
+    * 3-tier cascaded directional shadow splits (.08, 0.22, 0.55, blend splits enabled, max distance 180m).
     * PBR material enhancements on grounds, stones, wood, metals, emissive runes, crystals, and braziers.
 * **Persistent Universal Graphics Engine (GameManager):**
-  * Implemented pply_global_graphics_and_textures() in utoload/game_manager.gd.
+  * Implemented pply_global_graphics_and_textures() in utoload/game_manager.gd.
   * Automatically connects to get_tree().node_added and change_scene_safely to enforce high-fidelity graphics and PBR textures whenever any level loads now or in future updates.
 ### [v5.3.48] - 2026-11-05
 * **50x Detailing & Hyper-Realistic Graphics Overhaul:**
   * Procedural Sky dome (ProceduralSkyMaterial_town and Sky_town) with realistic Rayleigh-Mie atmospheric gradient, warm sun angle, and ambient sky contribution.
   * Cinematic ACES Filmic tonemapping (	onemap_mode = 3, exposure 1.05, white point 1.2), HDR bloom and glow (glow_intensity = 0.35, glow_bloom = 0.12).
-  * Depth fog atmospheric scattering (og_light_color = #BDD1E6, og_density = 0.0016, aerial perspective  .5, sky affect  .35).
+  * Depth fog atmospheric scattering (og_light_color = #BDD1E6, og_density = 0.0016, aerial perspective .5, sky affect .35).
   * Cascaded shadow splits (directional_shadow_split_1/2/3 = 0.08, 0.22, 0.55, blend splits enabled, max distance 180m).
 * **River System & Arched Stone Bridge:**
   * Carved meandering river valley incision ( \approx 85 + 32\sin(0.014z)$, depth .65\text{m}$, width \text{m}$).
-  * Water ribbon mesh with translucent, refractive water shader (lbedo_color = Color(0.18, 0.45, 0.65, 0.85), alpha transparency, roughness  .06, specular  .85).
+  * Water ribbon mesh with translucent, refractive water shader (lbedo_color = Color(0.18, 0.45, 0.65, 0.85), alpha transparency, roughness .06, specular .85).
   * Heavy arched masonry bridge (RiverBridge) spanning the river on the East Road ( = 85.0$) with physical BoxShape3D road deck and parapet collisions for smooth character crossing.
 * **739 Natural & Environmental Detailing Entities:**
   * 60 Ancient Oaks with heavy wooden trunks and 4-tier canopy foliage.
@@ -222,10 +236,10 @@ For **EVERY** future development task, feature addition, bug fix, UI modificatio
 * **Effortless Uneven Terrain Traversal Physics (No Jumping Required):**
   * Engineered low-gradient slope angles ($\le 19^\circ$) so player runs smoothly across all rises and valleys without jumping.
   * Updated player physics in player.gd:
-    * loor_stop_on_slope = true
-    * loor_constant_speed = true
-    * loor_max_angle = deg_to_rad(50.0)
-    * loor_snap_length = 0.5
+    * loor_stop_on_slope = true
+    * loor_constant_speed = true
+    * loor_max_angle = deg_to_rad(50.0)
+    * loor_snap_length = 0.5
   * Dynamic slope snap: snaps character firmly to downhill terrain to avoid bouncing; dynamically disables during deliberate jump launches for crisp vertical ascent.
 * **Fortress Perimeter Gateways & Archways:**
   * Added 4 grand gateway openings (.4\text{m}$ wide) on North, South, East, and West fortress walls.

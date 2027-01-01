@@ -14,6 +14,9 @@ signal shop_closed
 
 var current_shop_type: String = ""
 var selected_skill_index: int = 0
+var _purchase_locked: bool = false
+var _last_purchase_ms: int = -1000
+const PURCHASE_DEBOUNCE_MS: int = 150
 const SKILLS_LIST := ["fire_attack", "dash", "power_strike"]
 const SKILL_NAMES := {
 	"fire_attack": "Fire Attack Scroll (Hurl flaming projectiles, 25 DMG)",
@@ -119,6 +122,12 @@ func _refresh_display() -> void:
 
 
 func _on_buy_pressed() -> void:
+	var now_ms := Time.get_ticks_msec()
+	if _purchase_locked or (now_ms - _last_purchase_ms) < PURCHASE_DEBOUNCE_MS:
+		return
+	_purchase_locked = true
+	_last_purchase_ms = now_ms
+
 	var result = ""
 	match current_shop_type:
 		"basic_sword":
@@ -151,3 +160,4 @@ func _on_buy_pressed() -> void:
 			status_label.modulate = Color(1.0, 0.3, 0.3)
 
 	_refresh_display()
+	_purchase_locked = false

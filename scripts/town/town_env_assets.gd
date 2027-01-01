@@ -12,6 +12,71 @@ static var _rock_meshes: Array[ArrayMesh] = []
 static var _leaf_clump_meshes: Array[ArrayMesh] = []
 static var _pine_skirt_mesh: ArrayMesh = null
 static var _bush_mesh: ArrayMesh = null
+static var _merged_prop_meshes: Dictionary = {}
+
+
+static func _try_attach_cached_prop(root_node: Node3D, cache_key: String, allow_shadow: bool, vis_end: float) -> bool:
+	if not _merged_prop_meshes.has(cache_key):
+		return false
+	var mi := MeshInstance3D.new()
+	mi.name = "CombinedPropMesh"
+	mi.mesh = _merged_prop_meshes[cache_key]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if allow_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if vis_end > 0.0:
+		mi.visibility_range_end = vis_end
+	root_node.add_child(mi)
+	return true
+
+
+static func _bake_child_meshes(root_node: Node3D, cache_key: String, allow_shadow: bool = true, vis_end: float = 0.0) -> void:
+	if _merged_prop_meshes.has(cache_key):
+		for c in root_node.get_children():
+			if c is MeshInstance3D:
+				root_node.remove_child(c)
+				c.queue_free()
+		_try_attach_cached_prop(root_node, cache_key, allow_shadow, vis_end)
+		return
+
+	var groups: Dictionary = {} # mat_id -> {"mat": Material, "items": Array[Dictionary]}
+	var to_remove: Array[MeshInstance3D] = []
+	for c in root_node.get_children():
+		if not (c is MeshInstance3D):
+			continue
+		var mi := c as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		to_remove.append(mi)
+		for s_idx in range(mi.mesh.get_surface_count()):
+			var mat: Material = mi.get_surface_override_material(s_idx)
+			if mat == null:
+				mat = mi.material_override
+			if mat == null:
+				mat = mi.mesh.surface_get_material(s_idx)
+			var key_id: int = mat.get_instance_id() if mat != null else 0
+			if not groups.has(key_id):
+				groups[key_id] = {"mat": mat, "items": []}
+			groups[key_id]["items"].append({"mesh": mi.mesh, "surf": s_idx, "xf": mi.transform})
+
+	if groups.is_empty():
+		return
+
+	var baked := ArrayMesh.new()
+	for g_key in groups:
+		var g: Dictionary = groups[g_key]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for item in g["items"]:
+			st.append_from(item["mesh"], item["surf"], item["xf"])
+		if g["mat"] != null:
+			st.set_material(g["mat"])
+		st.commit(baked)
+
+	_merged_prop_meshes[cache_key] = baked
+	for old_mi in to_remove:
+		root_node.remove_child(old_mi)
+		old_mi.queue_free()
+
+	_try_attach_cached_prop(root_node, cache_key, allow_shadow, vis_end)
 
 
 ## Initializes and returns cached PBR materials & procedural textures for Town and OpenWorld.
@@ -597,7 +662,7 @@ static func build_flower_multimesh(parent: Node3D, node_name: String, transforms
 # ==========================================
 
 static func add_town_oak(parent: Node3D, pos: Vector3, scale_f: float, rng: RandomNumberGenerator,
-		with_collision: bool = true, leaf_override: Material = null) -> Node3D:
+		with_collision: bool = true, leaf_override: Material = null, allow_shadow: bool = true, vis_end: float = 0.0) -> Node3D:
 	var mats := get_materials()
 	var bark_mat: Material = mats["bark_oak"]
 	var leaf_dark: Material = leaf_override if leaf_override != null else mats["leaf_oak_dark"]
@@ -609,92 +674,96 @@ static func add_town_oak(parent: Node3D, pos: Vector3, scale_f: float, rng: Rand
 	root_node.rotation.y = rng.randf_range(0.0, TAU)
 	root_node.scale = Vector3.ONE * scale_f # Uniform scale keeps Jolt Physics happy
 
-	# 5 Flared organic surface roots gripping the soil
-	for r_i in range(5):
-		var a := float(r_i) * (TAU / 5.0) + rng.randf_range(-0.22, 0.22)
-		var rm := MeshInstance3D.new()
-		var r_cyl := CylinderMesh.new()
-		r_cyl.top_radius = 0.08
-		r_cyl.bottom_radius = 0.21
-		r_cyl.height = 0.90
-		r_cyl.radial_segments = 6
-		r_cyl.material = bark_mat
-		rm.mesh = r_cyl
-		rm.position = Vector3(cos(a) * 0.35, 0.16, sin(a) * 0.35)
-		rm.rotation = Vector3(sin(a) * 0.95, 0.0, -cos(a) * 0.95)
-		root_node.add_child(rm)
+	var cache_key := "oak_" + str(leaf_mid.get_instance_id())
+	if not _try_attach_cached_prop(root_node, cache_key, allow_shadow, vis_end):
+		# 5 Flared organic surface roots gripping the soil
+		for r_i in range(5):
+			var a := float(r_i) * (TAU / 5.0) + rng.randf_range(-0.22, 0.22)
+			var rm := MeshInstance3D.new()
+			var r_cyl := CylinderMesh.new()
+			r_cyl.top_radius = 0.08
+			r_cyl.bottom_radius = 0.21
+			r_cyl.height = 0.90
+			r_cyl.radial_segments = 6
+			r_cyl.material = bark_mat
+			rm.mesh = r_cyl
+			rm.position = Vector3(cos(a) * 0.35, 0.16, sin(a) * 0.35)
+			rm.rotation = Vector3(sin(a) * 0.95, 0.0, -cos(a) * 0.95)
+			root_node.add_child(rm)
 
-	# Curved lower & upper trunk
-	var trunk_lo := MeshInstance3D.new()
-	var t_lo := CylinderMesh.new()
-	t_lo.top_radius = 0.28
-	t_lo.bottom_radius = 0.44
-	t_lo.height = 1.95
-	t_lo.radial_segments = 8
-	t_lo.material = bark_mat
-	trunk_lo.mesh = t_lo
-	trunk_lo.position = Vector3(0.0, 0.94, 0.0)
-	root_node.add_child(trunk_lo)
+		# Curved lower & upper trunk
+		var trunk_lo := MeshInstance3D.new()
+		var t_lo := CylinderMesh.new()
+		t_lo.top_radius = 0.28
+		t_lo.bottom_radius = 0.44
+		t_lo.height = 1.95
+		t_lo.radial_segments = 8
+		t_lo.material = bark_mat
+		trunk_lo.mesh = t_lo
+		trunk_lo.position = Vector3(0.0, 0.94, 0.0)
+		root_node.add_child(trunk_lo)
 
-	var trunk_hi := MeshInstance3D.new()
-	var t_hi := CylinderMesh.new()
-	t_hi.top_radius = 0.16
-	t_hi.bottom_radius = 0.29
-	t_hi.height = 1.65
-	t_hi.radial_segments = 8
-	t_hi.material = bark_mat
-	trunk_hi.mesh = t_hi
-	trunk_hi.position = Vector3(0.08, 2.55, -0.04)
-	trunk_hi.rotation = Vector3(-0.06, 0.0, -0.09)
-	root_node.add_child(trunk_hi)
+		var trunk_hi := MeshInstance3D.new()
+		var t_hi := CylinderMesh.new()
+		t_hi.top_radius = 0.16
+		t_hi.bottom_radius = 0.29
+		t_hi.height = 1.65
+		t_hi.radial_segments = 8
+		t_hi.material = bark_mat
+		trunk_hi.mesh = t_hi
+		trunk_hi.position = Vector3(0.08, 2.55, -0.04)
+		trunk_hi.rotation = Vector3(-0.06, 0.0, -0.09)
+		root_node.add_child(trunk_hi)
 
-	# 4 Primary spreading limbs + 4 secondary twigs leaving airy branches visible below foliage
-	var boughs := [
-		{"pos": Vector3(-0.68, 2.75, 0.25), "rot": Vector3(0.20, 0.0, 0.72), "len": 1.80, "fol": Vector3(-1.42, 3.35, 0.48), "s": 0.96, "mat": leaf_mid},
-		{"pos": Vector3(0.72, 2.88, -0.20), "rot": Vector3(-0.18, 0.0, -0.68), "len": 1.85, "fol": Vector3(1.48, 3.52, -0.40), "s": 1.02, "mat": leaf_mid},
-		{"pos": Vector3(0.14, 2.95, 0.68), "rot": Vector3(0.65, 0.0, -0.10), "len": 1.65, "fol": Vector3(0.24, 3.55, 1.34), "s": 0.92, "mat": leaf_mid},
-		{"pos": Vector3(-0.18, 3.08, -0.64), "rot": Vector3(-0.62, 0.0, 0.12), "len": 1.60, "fol": Vector3(-0.30, 3.68, -1.24), "s": 0.88, "mat": leaf_dark}
-	]
-	for i in range(boughs.size()):
-		var b: Dictionary = boughs[i]
-		var br := MeshInstance3D.new()
-		var bm := CylinderMesh.new()
-		bm.top_radius = 0.065
-		bm.bottom_radius = 0.16
-		bm.height = b["len"]
-		bm.radial_segments = 6
-		bm.material = bark_mat
-		br.mesh = bm
-		br.position = b["pos"]
-		br.rotation = b["rot"]
-		root_node.add_child(br)
+		# 4 Primary spreading limbs + 4 secondary twigs leaving airy branches visible below foliage
+		var boughs := [
+			{"pos": Vector3(-0.68, 2.75, 0.25), "rot": Vector3(0.20, 0.0, 0.72), "len": 1.80, "fol": Vector3(-1.42, 3.35, 0.48), "s": 0.96, "mat": leaf_mid},
+			{"pos": Vector3(0.72, 2.88, -0.20), "rot": Vector3(-0.18, 0.0, -0.68), "len": 1.85, "fol": Vector3(1.48, 3.52, -0.40), "s": 1.02, "mat": leaf_mid},
+			{"pos": Vector3(0.14, 2.95, 0.68), "rot": Vector3(0.65, 0.0, -0.10), "len": 1.65, "fol": Vector3(0.24, 3.55, 1.34), "s": 0.92, "mat": leaf_mid},
+			{"pos": Vector3(-0.18, 3.08, -0.64), "rot": Vector3(-0.62, 0.0, 0.12), "len": 1.60, "fol": Vector3(-0.30, 3.68, -1.24), "s": 0.88, "mat": leaf_dark}
+		]
+		for i in range(boughs.size()):
+			var b: Dictionary = boughs[i]
+			var br := MeshInstance3D.new()
+			var bm := CylinderMesh.new()
+			bm.top_radius = 0.065
+			bm.bottom_radius = 0.16
+			bm.height = b["len"]
+			bm.radial_segments = 6
+			bm.material = bark_mat
+			br.mesh = bm
+			br.position = b["pos"]
+			br.rotation = b["rot"]
+			root_node.add_child(br)
 
-		# Sculpted bumpy leaf clump at outer branch tip (no spherical balloons!)
-		var fol := _make_sculpted_clump(Vector3(b["s"], b["s"] * 0.72, b["s"] * 0.92), b["mat"], i)
-		fol.position = b["fol"]
-		fol.rotation = Vector3(rng.randf_range(-0.14, 0.14), rng.randf_range(0.0, TAU), rng.randf_range(-0.14, 0.14))
-		root_node.add_child(fol)
+			# Sculpted bumpy leaf clump at outer branch tip (no spherical balloons!)
+			var fol := _make_sculpted_clump(Vector3(b["s"], b["s"] * 0.72, b["s"] * 0.92), b["mat"], i)
+			fol.position = b["fol"]
+			fol.rotation = Vector3(rng.randf_range(-0.14, 0.14), rng.randf_range(0.0, TAU), rng.randf_range(-0.14, 0.14))
+			root_node.add_child(fol)
 
-		# Companion side leaf clump branching off the bough
-		var side_fol := _make_sculpted_clump(Vector3(b["s"] * 0.72, b["s"] * 0.56, b["s"] * 0.70), leaf_light if i % 2 == 0 else leaf_dark, i + 1)
-		side_fol.position = b["fol"] + Vector3(rng.randf_range(-0.5, 0.5), 0.42, rng.randf_range(-0.5, 0.5))
-		side_fol.rotation.y = rng.randf_range(0.0, TAU)
-		root_node.add_child(side_fol)
+			# Companion side leaf clump branching off the bough
+			var side_fol := _make_sculpted_clump(Vector3(b["s"] * 0.72, b["s"] * 0.56, b["s"] * 0.70), leaf_light if i % 2 == 0 else leaf_dark, i + 1)
+			side_fol.position = b["fol"] + Vector3(rng.randf_range(-0.5, 0.5), 0.42, rng.randf_range(-0.5, 0.5))
+			side_fol.rotation.y = rng.randf_range(0.0, TAU)
+			root_node.add_child(side_fol)
 
-	# Asymmetric upper canopy crown clumps (varied scales + rotations)
-	var upper_puffs := [
-		{"pos": Vector3(0.0, 4.05, 0.0), "s": Vector3(1.22, 0.85, 1.15), "mat": leaf_dark, "v": 0},
-		{"pos": Vector3(-0.68, 4.48, 0.36), "s": Vector3(0.95, 0.74, 0.90), "mat": leaf_light, "v": 1},
-		{"pos": Vector3(0.65, 4.58, -0.28), "s": Vector3(0.98, 0.72, 0.92), "mat": leaf_light, "v": 2},
-		{"pos": Vector3(0.10, 5.02, 0.08), "s": Vector3(0.84, 0.68, 0.82), "mat": leaf_light, "v": 3},
-		{"pos": Vector3(0.28, 3.68, -0.82), "s": Vector3(0.80, 0.62, 0.78), "mat": leaf_mid, "v": 1},
-		{"pos": Vector3(-0.82, 3.95, -0.48), "s": Vector3(0.84, 0.65, 0.80), "mat": leaf_mid, "v": 2}
-	]
-	for up in upper_puffs:
-		var um := _make_sculpted_clump(up["s"], up["mat"], up["v"])
-		um.position = up["pos"]
-		um.rotation.y = rng.randf_range(0.0, TAU)
-		root_node.add_child(um)
+		# Asymmetric upper canopy crown clumps (varied scales + rotations)
+		var upper_puffs := [
+			{"pos": Vector3(0.0, 4.05, 0.0), "s": Vector3(1.22, 0.85, 1.15), "mat": leaf_dark, "v": 0},
+			{"pos": Vector3(-0.68, 4.48, 0.36), "s": Vector3(0.95, 0.74, 0.90), "mat": leaf_light, "v": 1},
+			{"pos": Vector3(0.65, 4.58, -0.28), "s": Vector3(0.98, 0.72, 0.92), "mat": leaf_light, "v": 2},
+			{"pos": Vector3(0.10, 5.02, 0.08), "s": Vector3(0.84, 0.68, 0.82), "mat": leaf_light, "v": 3},
+			{"pos": Vector3(0.28, 3.68, -0.82), "s": Vector3(0.80, 0.62, 0.78), "mat": leaf_mid, "v": 1},
+			{"pos": Vector3(-0.82, 3.95, -0.48), "s": Vector3(0.84, 0.65, 0.80), "mat": leaf_mid, "v": 2}
+		]
+		for up in upper_puffs:
+			var um := _make_sculpted_clump(up["s"], up["mat"], up["v"])
+			um.position = up["pos"]
+			um.rotation.y = rng.randf_range(0.0, TAU)
+			root_node.add_child(um)
+
+		_bake_child_meshes(root_node, cache_key, allow_shadow, vis_end)
 
 	if with_collision:
 		var col := CollisionShape3D.new()
@@ -710,7 +779,7 @@ static func add_town_oak(parent: Node3D, pos: Vector3, scale_f: float, rng: Rand
 
 
 static func add_town_pine(parent: Node3D, pos: Vector3, scale_f: float, rng: RandomNumberGenerator,
-		with_collision: bool = true) -> Node3D:
+		with_collision: bool = true, allow_shadow: bool = true, vis_end: float = 0.0) -> Node3D:
 	var mats := get_materials()
 	var bark_mat: Material = mats["bark_pine"]
 	var needle_dark: Material = mats["leaf_pine_dark"]
@@ -722,46 +791,49 @@ static func add_town_pine(parent: Node3D, pos: Vector3, scale_f: float, rng: Ran
 	root_node.rotation.y = rng.randf_range(0.0, TAU)
 	root_node.scale = Vector3.ONE * scale_f # Uniform scale
 
-	var height_var := rng.randf_range(0.95, 1.18)
+	if not _try_attach_cached_prop(root_node, "pine", allow_shadow, vis_end):
+		var height_var := 1.05
 
-	# Root flares
-	for r_i in range(4):
-		var a := float(r_i) * (TAU / 4.0) + rng.randf_range(-0.2, 0.2)
-		var rm := MeshInstance3D.new()
-		var r_cyl := CylinderMesh.new()
-		r_cyl.top_radius = 0.06
-		r_cyl.bottom_radius = 0.18
-		r_cyl.height = 0.72
-		r_cyl.radial_segments = 5
-		r_cyl.material = bark_mat
-		rm.mesh = r_cyl
-		rm.position = Vector3(cos(a) * 0.25, 0.14, sin(a) * 0.25)
-		rm.rotation = Vector3(sin(a) * 0.9, 0.0, -cos(a) * 0.9)
-		root_node.add_child(rm)
+		# Root flares
+		for r_i in range(4):
+			var a := float(r_i) * (TAU / 4.0)
+			var rm := MeshInstance3D.new()
+			var r_cyl := CylinderMesh.new()
+			r_cyl.top_radius = 0.06
+			r_cyl.bottom_radius = 0.18
+			r_cyl.height = 0.72
+			r_cyl.radial_segments = 5
+			r_cyl.material = bark_mat
+			rm.mesh = r_cyl
+			rm.position = Vector3(cos(a) * 0.25, 0.14, sin(a) * 0.25)
+			rm.rotation = Vector3(sin(a) * 0.9, 0.0, -cos(a) * 0.9)
+			root_node.add_child(rm)
 
-	# Tall tapered bark trunk visible between boughs
-	var trunk := MeshInstance3D.new()
-	var t_cyl := CylinderMesh.new()
-	t_cyl.top_radius = 0.08
-	t_cyl.bottom_radius = 0.34
-	t_cyl.height = 6.2 * height_var
-	t_cyl.radial_segments = 8
-	t_cyl.material = bark_mat
-	trunk.mesh = t_cyl
-	trunk.position = Vector3(0.0, 3.1 * height_var, 0.0)
-	root_node.add_child(trunk)
+		# Tall tapered bark trunk visible between boughs
+		var trunk := MeshInstance3D.new()
+		var t_cyl := CylinderMesh.new()
+		t_cyl.top_radius = 0.08
+		t_cyl.bottom_radius = 0.34
+		t_cyl.height = 6.2 * height_var
+		t_cyl.radial_segments = 8
+		t_cyl.material = bark_mat
+		trunk.mesh = t_cyl
+		trunk.position = Vector3(0.0, 3.1 * height_var, 0.0)
+		root_node.add_child(trunk)
 
-	# 7 Layered jagged evergreen bough whorls with airy spacing
-	for tier in range(7):
-		var bough := MeshInstance3D.new()
-		bough.mesh = skirt
-		bough.material_override = needle_dark if (tier % 2 == 0) else needle_mid
-		var r_scale := 1.88 - float(tier) * 0.22
-		var h_scale := (1.42 - float(tier) * 0.09) * height_var
-		bough.scale = Vector3(r_scale, h_scale, r_scale)
-		bough.position = Vector3(0.0, (1.85 + float(tier) * 0.68) * height_var, 0.0)
-		bough.rotation.y = float(tier) * 0.52 + rng.randf_range(-0.15, 0.15)
-		root_node.add_child(bough)
+		# 7 Layered jagged evergreen bough whorls with airy spacing
+		for tier in range(7):
+			var bough := MeshInstance3D.new()
+			bough.mesh = skirt
+			bough.material_override = needle_dark if (tier % 2 == 0) else needle_mid
+			var r_scale := 1.88 - float(tier) * 0.22
+			var h_scale := (1.42 - float(tier) * 0.09) * height_var
+			bough.scale = Vector3(r_scale, h_scale, r_scale)
+			bough.position = Vector3(0.0, (1.85 + float(tier) * 0.68) * height_var, 0.0)
+			bough.rotation.y = float(tier) * 0.52
+			root_node.add_child(bough)
+
+		_bake_child_meshes(root_node, "pine", allow_shadow, vis_end)
 
 	if with_collision:
 		var col := CollisionShape3D.new()
@@ -777,7 +849,7 @@ static func add_town_pine(parent: Node3D, pos: Vector3, scale_f: float, rng: Ran
 
 
 static func add_town_birch_or_maple(parent: Node3D, pos: Vector3, scale_f: float, is_maple: bool,
-		rng: RandomNumberGenerator, with_collision: bool = true) -> Node3D:
+		rng: RandomNumberGenerator, with_collision: bool = true, allow_shadow: bool = true, vis_end: float = 0.0) -> Node3D:
 	var mats := get_materials()
 	var bark_mat: Material = mats["bark_oak"] if is_maple else mats["bark_birch"]
 	var leaf_mat: Material = mats["leaf_maple_red"] if is_maple else mats["leaf_birch_gold"]
@@ -788,49 +860,53 @@ static func add_town_birch_or_maple(parent: Node3D, pos: Vector3, scale_f: float
 	root_node.rotation.y = rng.randf_range(0.0, TAU)
 	root_node.scale = Vector3.ONE * scale_f
 
-	var trunk := MeshInstance3D.new()
-	var t_cyl := CylinderMesh.new()
-	t_cyl.top_radius = 0.12
-	t_cyl.bottom_radius = 0.24
-	t_cyl.height = 3.1
-	t_cyl.radial_segments = 7
-	t_cyl.material = bark_mat
-	trunk.mesh = t_cyl
-	trunk.position = Vector3(0.0, 1.55, 0.0)
-	trunk.rotation = Vector3(0.04, 0.0, -0.04)
-	root_node.add_child(trunk)
+	var bm_key := "maple" if is_maple else "birch"
+	if not _try_attach_cached_prop(root_node, bm_key, allow_shadow, vis_end):
+		var trunk := MeshInstance3D.new()
+		var t_cyl := CylinderMesh.new()
+		t_cyl.top_radius = 0.12
+		t_cyl.bottom_radius = 0.24
+		t_cyl.height = 3.1
+		t_cyl.radial_segments = 7
+		t_cyl.material = bark_mat
+		trunk.mesh = t_cyl
+		trunk.position = Vector3(0.0, 1.55, 0.0)
+		trunk.rotation = Vector3(0.04, 0.0, -0.04)
+		root_node.add_child(trunk)
 
-	var sub_branches := [
-		{"pos": Vector3(0.36, 2.55, 0.18), "rot": Vector3(0.24, 0.0, -0.52), "len": 1.65},
-		{"pos": Vector3(-0.34, 2.75, -0.16), "rot": Vector3(-0.22, 0.0, 0.48), "len": 1.50},
-		{"pos": Vector3(-0.08, 2.95, 0.34), "rot": Vector3(0.45, 0.0, 0.12), "len": 1.35}
-	]
-	for sb in sub_branches:
-		var br := MeshInstance3D.new()
-		var bm := CylinderMesh.new()
-		bm.top_radius = 0.05
-		bm.bottom_radius = 0.11
-		bm.height = sb["len"]
-		bm.radial_segments = 6
-		bm.material = bark_mat
-		br.mesh = bm
-		br.position = sb["pos"]
-		br.rotation = sb["rot"]
-		root_node.add_child(br)
+		var sub_branches := [
+			{"pos": Vector3(0.36, 2.55, 0.18), "rot": Vector3(0.24, 0.0, -0.52), "len": 1.65},
+			{"pos": Vector3(-0.34, 2.75, -0.16), "rot": Vector3(-0.22, 0.0, 0.48), "len": 1.50},
+			{"pos": Vector3(-0.08, 2.95, 0.34), "rot": Vector3(0.45, 0.0, 0.12), "len": 1.35}
+		]
+		for sb in sub_branches:
+			var br := MeshInstance3D.new()
+			var bm := CylinderMesh.new()
+			bm.top_radius = 0.05
+			bm.bottom_radius = 0.11
+			bm.height = sb["len"]
+			bm.radial_segments = 6
+			bm.material = bark_mat
+			br.mesh = bm
+			br.position = sb["pos"]
+			br.rotation = sb["rot"]
+			root_node.add_child(br)
 
-	var puffs := [
-		{"pos": Vector3(0.0, 3.45, 0.0), "s": Vector3(0.95, 0.78, 0.90), "mat": leaf_mat, "v": 0},
-		{"pos": Vector3(0.75, 3.68, 0.38), "s": Vector3(0.82, 0.68, 0.78), "mat": leaf_mat, "v": 1},
-		{"pos": Vector3(-0.66, 3.60, -0.32), "s": Vector3(0.78, 0.66, 0.74), "mat": leaf_accent, "v": 2},
-		{"pos": Vector3(0.14, 4.35, -0.05), "s": Vector3(0.76, 0.72, 0.75), "mat": leaf_mat, "v": 3},
-		{"pos": Vector3(-0.22, 3.15, 0.62), "s": Vector3(0.70, 0.58, 0.68), "mat": leaf_mat, "v": 1},
-		{"pos": Vector3(0.32, 4.05, -0.52), "s": Vector3(0.68, 0.56, 0.66), "mat": leaf_accent, "v": 2}
-	]
-	for pf in puffs:
-		var m := _make_sculpted_clump(pf["s"], pf["mat"], pf["v"])
-		m.position = pf["pos"]
-		m.rotation.y = rng.randf_range(0.0, TAU)
-		root_node.add_child(m)
+		var puffs := [
+			{"pos": Vector3(0.0, 3.45, 0.0), "s": Vector3(0.95, 0.78, 0.90), "mat": leaf_mat, "v": 0},
+			{"pos": Vector3(0.75, 3.68, 0.38), "s": Vector3(0.82, 0.68, 0.78), "mat": leaf_mat, "v": 1},
+			{"pos": Vector3(-0.66, 3.60, -0.32), "s": Vector3(0.78, 0.66, 0.74), "mat": leaf_accent, "v": 2},
+			{"pos": Vector3(0.14, 4.35, -0.05), "s": Vector3(0.76, 0.72, 0.75), "mat": leaf_mat, "v": 3},
+			{"pos": Vector3(-0.22, 3.15, 0.62), "s": Vector3(0.70, 0.58, 0.68), "mat": leaf_mat, "v": 1},
+			{"pos": Vector3(0.32, 4.05, -0.52), "s": Vector3(0.68, 0.56, 0.66), "mat": leaf_accent, "v": 2}
+		]
+		for pf in puffs:
+			var m := _make_sculpted_clump(pf["s"], pf["mat"], pf["v"])
+			m.position = pf["pos"]
+			m.rotation.y = rng.randf_range(0.0, TAU)
+			root_node.add_child(m)
+
+		_bake_child_meshes(root_node, bm_key, allow_shadow, vis_end)
 
 	if with_collision:
 		var col := CollisionShape3D.new()
@@ -855,7 +931,7 @@ static func _make_sculpted_clump(scale_vec: Vector3, mat: Material, variant_idx:
 
 ## Adds a natural irregular granite rock cluster (uniform collision body scale for Jolt safety).
 static func add_natural_rock_outcrop(parent: Node3D, pos: Vector3, scale_f: float, rng: RandomNumberGenerator,
-		with_collision: bool = true) -> Node3D:
+		with_collision: bool = true, allow_shadow: bool = false, vis_end: float = 0.0) -> Node3D:
 	var root_node: Node3D = StaticBody3D.new() if with_collision else Node3D.new()
 	root_node.position = pos
 	root_node.rotation.y = rng.randf_range(0.0, TAU)
@@ -865,6 +941,9 @@ static func add_natural_rock_outcrop(parent: Node3D, pos: Vector3, scale_f: floa
 	main_mi.mesh = get_rock_mesh(rng.randi_range(0, 3))
 	main_mi.scale = Vector3(1.0, rng.randf_range(0.75, 1.15), rng.randf_range(0.85, 1.15))
 	main_mi.rotation = Vector3(rng.randf_range(-0.15, 0.15), rng.randf_range(0.0, TAU), rng.randf_range(-0.15, 0.15))
+	main_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if allow_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if vis_end > 0.0:
+		main_mi.visibility_range_end = vis_end
 	root_node.add_child(main_mi)
 
 	if scale_f >= 0.72:
@@ -874,6 +953,9 @@ static func add_natural_rock_outcrop(parent: Node3D, pos: Vector3, scale_f: floa
 		sub_mi.scale = Vector3(s2, s2 * 0.8, s2)
 		sub_mi.position = Vector3(0.58, -0.04, 0.35)
 		sub_mi.rotation.y = rng.randf_range(0.0, TAU)
+		sub_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if vis_end > 0.0:
+			sub_mi.visibility_range_end = vis_end
 		root_node.add_child(sub_mi)
 
 	if with_collision:
@@ -890,7 +972,7 @@ static func add_natural_rock_outcrop(parent: Node3D, pos: Vector3, scale_f: floa
 
 ## Adds an organic multi-lobe bumpy bush using cached merged bush mesh (uniform root scale).
 static func add_natural_bush(parent: Node3D, pos: Vector3, scale_f: float, rng: RandomNumberGenerator,
-		with_collision: bool = true) -> Node3D:
+		with_collision: bool = true, allow_shadow: bool = false, vis_end: float = 0.0) -> Node3D:
 	var mats := get_materials()
 	var root_node: Node3D = StaticBody3D.new() if with_collision else Node3D.new()
 	root_node.position = pos
@@ -901,6 +983,9 @@ static func add_natural_bush(parent: Node3D, pos: Vector3, scale_f: float, rng: 
 	mi.mesh = get_bush_mesh()
 	mi.material_override = mats["bush_dark"] if rng.randf() < 0.45 else mats["bush_light"]
 	mi.scale = Vector3(1.0, rng.randf_range(0.85, 1.12), 1.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if allow_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if vis_end > 0.0:
+		mi.visibility_range_end = vis_end
 	root_node.add_child(mi)
 
 	if with_collision:
@@ -1236,27 +1321,27 @@ static func _upgrade_marketplace_props(town: Node3D, mats: Dictionary, rng: Rand
 
 static func _add_roadside_edging_stones(parent: Node3D, mats: Dictionary, rng: RandomNumberGenerator) -> void:
 	var stone_mat: Material = mats["granite_plain"]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var edge_coords := [10.4, 12.2, 14.0, 15.8, 17.6, 19.4]
 	for d in edge_coords:
 		for sign_d in [-1.0, 1.0]:
 			for side_s in [-2.28, 2.28]:
-				var s_ns := MeshInstance3D.new()
 				var box_ns := BoxMesh.new()
 				box_ns.size = Vector3(rng.randf_range(0.28, 0.42), 0.09, rng.randf_range(0.45, 0.72))
-				box_ns.material = stone_mat
-				s_ns.mesh = box_ns
-				s_ns.position = Vector3(side_s + rng.randf_range(-0.06, 0.06), 0.03, sign_d * d)
-				s_ns.rotation.y = rng.randf_range(-0.18, 0.18)
-				parent.add_child(s_ns)
+				var xf_ns := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.18, 0.18)), Vector3(side_s + rng.randf_range(-0.06, 0.06), 0.03, sign_d * d))
+				st.append_from(box_ns, 0, xf_ns)
 
-				var s_ew := MeshInstance3D.new()
 				var box_ew := BoxMesh.new()
 				box_ew.size = Vector3(rng.randf_range(0.45, 0.72), 0.09, rng.randf_range(0.28, 0.42))
-				box_ew.material = stone_mat
-				s_ew.mesh = box_ew
-				s_ew.position = Vector3(sign_d * d, 0.03, side_s + rng.randf_range(-0.06, 0.06))
-				s_ew.rotation.y = rng.randf_range(-0.18, 0.18)
-				parent.add_child(s_ew)
+				var xf_ew := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.18, 0.18)), Vector3(sign_d * d, 0.03, side_s + rng.randf_range(-0.06, 0.06)))
+				st.append_from(box_ew, 0, xf_ew)
+	st.set_material(stone_mat)
+	var merged := MeshInstance3D.new()
+	merged.name = "RoadsideEdgingStones"
+	merged.mesh = st.commit()
+	merged.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(merged)
 
 
 static func _add_rustic_town_fences(parent: Node3D, wood_mat: Material) -> void:
@@ -1271,26 +1356,28 @@ static func _add_rustic_town_fences(parent: Node3D, wood_mat: Material) -> void:
 		fence.position = seg["pos"]
 		fence.rotation.y = seg["rot_y"]
 
-		for px in [-1.5, 0.0, 1.5]:
-			var post := MeshInstance3D.new()
-			var pm := CylinderMesh.new()
-			pm.top_radius = 0.065
-			pm.bottom_radius = 0.08
-			pm.height = 0.88
-			pm.radial_segments = 6
-			pm.material = wood_mat
-			post.mesh = pm
-			post.position = Vector3(px, 0.44, 0.0)
-			fence.add_child(post)
+		if not _try_attach_cached_prop(fence, "town_fence", false, 0.0):
+			for px in [-1.5, 0.0, 1.5]:
+				var post := MeshInstance3D.new()
+				var pm := CylinderMesh.new()
+				pm.top_radius = 0.065
+				pm.bottom_radius = 0.08
+				pm.height = 0.88
+				pm.radial_segments = 6
+				pm.material = wood_mat
+				post.mesh = pm
+				post.position = Vector3(px, 0.44, 0.0)
+				fence.add_child(post)
 
-		for ry in [0.32, 0.66]:
-			var rail := MeshInstance3D.new()
-			var rm := BoxMesh.new()
-			rm.size = Vector3(3.15, 0.08, 0.05)
-			rm.material = wood_mat
-			rail.mesh = rm
-			rail.position = Vector3(0.0, ry, 0.0)
-			fence.add_child(rail)
+			for ry in [0.32, 0.66]:
+				var rail := MeshInstance3D.new()
+				var rm := BoxMesh.new()
+				rm.size = Vector3(3.15, 0.08, 0.05)
+				rm.material = wood_mat
+				rail.mesh = rm
+				rail.position = Vector3(0.0, ry, 0.0)
+				fence.add_child(rail)
+			_bake_child_meshes(fence, "town_fence", false, 0.0)
 
 		var col := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
@@ -1348,10 +1435,16 @@ static func _populate_town_grass_and_flowers(parent: Node3D, rng: RandomNumberGe
 			flower_xforms.append(Transform3D(fb, Vector3(px + rng.randf_range(-0.18, 0.18), 0.0, pz + rng.randf_range(-0.18, 0.18))))
 			flower_cols.append(palette[rng.randi_range(0, palette.size() - 1)])
 
-	build_stylized_grass_multimesh(
+	var tg := build_stylized_grass_multimesh(
 		parent, "TownGrassField", grass_xforms, Color(0.16, 0.34, 0.13), Color(0.32, 0.54, 0.21), 0.34, 0.44
 	)
-	build_flower_multimesh(parent, "TownFlowers", flower_xforms, flower_cols)
+	if tg != null:
+		tg.visibility_range_end = 52.0
+		tg.add_to_group("perf_foliage_grass")
+	var tf := build_flower_multimesh(parent, "TownFlowers", flower_xforms, flower_cols)
+	if tf != null:
+		tf.visibility_range_end = 45.0
+		tf.add_to_group("perf_foliage_grass")
 
 
 # ==========================================
@@ -1496,7 +1589,7 @@ static func _upgrade_feudal_buildings(town: Node3D, mats: Dictionary) -> void:
 
 
 static func add_sakura_tree(parent: Node3D, pos: Vector3, scale_f: float, rng: RandomNumberGenerator,
-		with_collision: bool = true) -> Node3D:
+		with_collision: bool = true, allow_shadow: bool = true, vis_end: float = 0.0) -> Node3D:
 	var mats := get_materials()
 	var bark_mat: Material = mats["wood_charred"]
 	var pink_main: Material = mats["sakura_pink"]
@@ -1507,52 +1600,55 @@ static func add_sakura_tree(parent: Node3D, pos: Vector3, scale_f: float, rng: R
 	root_node.rotation.y = rng.randf_range(0.0, TAU)
 	root_node.scale = Vector3.ONE * scale_f
 
-	var trunk := MeshInstance3D.new()
-	var t_cyl := CylinderMesh.new()
-	t_cyl.top_radius = 0.19
-	t_cyl.bottom_radius = 0.36
-	t_cyl.height = 2.4
-	t_cyl.radial_segments = 8
-	t_cyl.material = bark_mat
-	trunk.mesh = t_cyl
-	trunk.position = Vector3(0.0, 1.15, 0.0)
-	trunk.rotation = Vector3(0.06, 0.0, 0.10)
-	root_node.add_child(trunk)
+	if not _try_attach_cached_prop(root_node, "sakura", allow_shadow, vis_end):
+		var trunk := MeshInstance3D.new()
+		var t_cyl := CylinderMesh.new()
+		t_cyl.top_radius = 0.19
+		t_cyl.bottom_radius = 0.36
+		t_cyl.height = 2.4
+		t_cyl.radial_segments = 8
+		t_cyl.material = bark_mat
+		trunk.mesh = t_cyl
+		trunk.position = Vector3(0.0, 1.15, 0.0)
+		trunk.rotation = Vector3(0.06, 0.0, 0.10)
+		root_node.add_child(trunk)
 
-	var boughs := [
-		{"pos": Vector3(-0.78, 2.35, 0.28), "rot": Vector3(0.22, 0.0, 0.76), "len": 1.95, "fol": Vector3(-1.55, 2.95, 0.52), "s": 1.15, "m": pink_main},
-		{"pos": Vector3(0.76, 2.48, -0.24), "rot": Vector3(-0.20, 0.0, -0.72), "len": 1.90, "fol": Vector3(1.52, 3.12, -0.45), "s": 1.18, "m": pink_deep},
-		{"pos": Vector3(0.12, 2.65, 0.72), "rot": Vector3(0.68, 0.0, -0.10), "len": 1.70, "fol": Vector3(0.22, 3.25, 1.42), "s": 1.06, "m": pink_main},
-		{"pos": Vector3(-0.18, 2.75, -0.68), "rot": Vector3(-0.65, 0.0, 0.14), "len": 1.65, "fol": Vector3(-0.32, 3.35, -1.30), "s": 1.02, "m": pink_deep}
-	]
-	for i in range(boughs.size()):
-		var b: Dictionary = boughs[i]
-		var br := MeshInstance3D.new()
-		var bm := CylinderMesh.new()
-		bm.top_radius = 0.06
-		bm.bottom_radius = 0.14
-		bm.height = b["len"]
-		bm.radial_segments = 6
-		bm.material = bark_mat
-		br.mesh = bm
-		br.position = b["pos"]
-		br.rotation = b["rot"]
-		root_node.add_child(br)
+		var boughs := [
+			{"pos": Vector3(-0.78, 2.35, 0.28), "rot": Vector3(0.22, 0.0, 0.76), "len": 1.95, "fol": Vector3(-1.55, 2.95, 0.52), "s": 1.15, "m": pink_main},
+			{"pos": Vector3(0.76, 2.48, -0.24), "rot": Vector3(-0.20, 0.0, -0.72), "len": 1.90, "fol": Vector3(1.52, 3.12, -0.45), "s": 1.18, "m": pink_deep},
+			{"pos": Vector3(0.12, 2.65, 0.72), "rot": Vector3(0.68, 0.0, -0.10), "len": 1.70, "fol": Vector3(0.22, 3.25, 1.42), "s": 1.06, "m": pink_main},
+			{"pos": Vector3(-0.18, 2.75, -0.68), "rot": Vector3(-0.65, 0.0, 0.14), "len": 1.65, "fol": Vector3(-0.32, 3.35, -1.30), "s": 1.02, "m": pink_deep}
+		]
+		for i in range(boughs.size()):
+			var b: Dictionary = boughs[i]
+			var br := MeshInstance3D.new()
+			var bm := CylinderMesh.new()
+			bm.top_radius = 0.06
+			bm.bottom_radius = 0.14
+			bm.height = b["len"]
+			bm.radial_segments = 6
+			bm.material = bark_mat
+			br.mesh = bm
+			br.position = b["pos"]
+			br.rotation = b["rot"]
+			root_node.add_child(br)
 
-		var fol := _make_sculpted_clump(Vector3(b["s"], b["s"] * 0.58, b["s"]), b["m"], i)
-		fol.position = b["fol"]
-		fol.rotation.y = rng.randf_range(0.0, TAU)
-		root_node.add_child(fol)
+			var fol := _make_sculpted_clump(Vector3(b["s"], b["s"] * 0.58, b["s"]), b["m"], i)
+			fol.position = b["fol"]
+			fol.rotation.y = rng.randf_range(0.0, TAU)
+			root_node.add_child(fol)
 
-	for cp in [
-		{"pos": Vector3(0.0, 3.75, 0.0), "s": Vector3(1.45, 0.65, 1.35), "m": pink_main, "v": 0},
-		{"pos": Vector3(-0.72, 4.10, 0.35), "s": Vector3(1.12, 0.56, 1.06), "m": pink_deep, "v": 1},
-		{"pos": Vector3(0.68, 4.18, -0.30), "s": Vector3(1.15, 0.54, 1.08), "m": pink_main, "v": 2}
-	]:
-		var crown := _make_sculpted_clump(cp["s"], cp["m"], cp["v"])
-		crown.position = cp["pos"]
-		crown.rotation.y = rng.randf_range(0.0, TAU)
-		root_node.add_child(crown)
+		for cp in [
+			{"pos": Vector3(0.0, 3.75, 0.0), "s": Vector3(1.45, 0.65, 1.35), "m": pink_main, "v": 0},
+			{"pos": Vector3(-0.72, 4.10, 0.35), "s": Vector3(1.12, 0.56, 1.06), "m": pink_deep, "v": 1},
+			{"pos": Vector3(0.68, 4.18, -0.30), "s": Vector3(1.15, 0.54, 1.08), "m": pink_main, "v": 2}
+		]:
+			var crown := _make_sculpted_clump(cp["s"], cp["m"], cp["v"])
+			crown.position = cp["pos"]
+			crown.rotation.y = rng.randf_range(0.0, TAU)
+			root_node.add_child(crown)
+
+		_bake_child_meshes(root_node, "sakura", allow_shadow, vis_end)
 
 	if with_collision:
 		var col := CollisionShape3D.new()
@@ -1568,7 +1664,7 @@ static func add_sakura_tree(parent: Node3D, pos: Vector3, scale_f: float, rng: R
 
 
 static func add_bamboo_clump(parent: Node3D, pos: Vector3, scale_f: float, rng: RandomNumberGenerator,
-		with_collision: bool = false) -> Node3D:
+		with_collision: bool = false, allow_shadow: bool = false, vis_end: float = 0.0) -> Node3D:
 	var mats := get_materials()
 	var stalk_mat: Material = mats["bamboo_stalk"]
 	var leaf_mat: Material = mats["leaf_oak_mid"]
@@ -1577,25 +1673,27 @@ static func add_bamboo_clump(parent: Node3D, pos: Vector3, scale_f: float, rng: 
 	root_node.position = pos
 	root_node.scale = Vector3.ONE * scale_f
 
-	for _i in range(7):
-		var ox := rng.randf_range(-0.65, 0.65)
-		var oz := rng.randf_range(-0.65, 0.65)
-		var h := rng.randf_range(3.6, 5.4)
-		var stalk := MeshInstance3D.new()
-		var sm := CylinderMesh.new()
-		sm.top_radius = 0.036
-		sm.bottom_radius = 0.052
-		sm.height = h
-		sm.radial_segments = 6
-		sm.material = stalk_mat
-		stalk.mesh = sm
-		stalk.position = Vector3(ox, h * 0.5, oz)
-		stalk.rotation = Vector3(rng.randf_range(-0.07, 0.07), rng.randf_range(0, TAU), rng.randf_range(-0.07, 0.07))
-		root_node.add_child(stalk)
+	if not _try_attach_cached_prop(root_node, "bamboo", allow_shadow, vis_end):
+		for _i in range(7):
+			var ox := rng.randf_range(-0.65, 0.65)
+			var oz := rng.randf_range(-0.65, 0.65)
+			var h := rng.randf_range(3.6, 5.4)
+			var stalk := MeshInstance3D.new()
+			var sm := CylinderMesh.new()
+			sm.top_radius = 0.036
+			sm.bottom_radius = 0.052
+			sm.height = h
+			sm.radial_segments = 6
+			sm.material = stalk_mat
+			stalk.mesh = sm
+			stalk.position = Vector3(ox, h * 0.5, oz)
+			stalk.rotation = Vector3(rng.randf_range(-0.07, 0.07), rng.randf_range(0, TAU), rng.randf_range(-0.07, 0.07))
+			root_node.add_child(stalk)
 
-		var tuft := _make_sculpted_clump(Vector3(0.55, 0.34, 0.55), leaf_mat, rng.randi_range(0, 3))
-		tuft.position = Vector3(ox, h - 0.2, oz)
-		root_node.add_child(tuft)
+			var tuft := _make_sculpted_clump(Vector3(0.55, 0.34, 0.55), leaf_mat, rng.randi_range(0, 3))
+			tuft.position = Vector3(ox, h - 0.2, oz)
+			root_node.add_child(tuft)
+		_bake_child_meshes(root_node, "bamboo", allow_shadow, vis_end)
 
 	if with_collision:
 		var col := CollisionShape3D.new()
@@ -1615,35 +1713,37 @@ static func add_ishi_doro_lantern(parent: Node3D, pos: Vector3, mats: Dictionary
 	l_root.name = "IshiDoro"
 	l_root.position = pos
 
-	var post := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.14
-	pm.bottom_radius = 0.22
-	pm.height = 1.15
-	pm.radial_segments = 6
-	pm.material = mats["wall_trim"]
-	post.mesh = pm
-	post.position.y = 0.575
-	l_root.add_child(post)
+	if not _try_attach_cached_prop(l_root, "ishi_doro", false, 85.0):
+		var post := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = 0.14
+		pm.bottom_radius = 0.22
+		pm.height = 1.15
+		pm.radial_segments = 6
+		pm.material = mats["wall_trim"]
+		post.mesh = pm
+		post.position.y = 0.575
+		l_root.add_child(post)
 
-	var box := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.38, 0.36, 0.38)
-	bm.material = mats["shoji_glow"]
-	box.mesh = bm
-	box.position.y = 1.32
-	l_root.add_child(box)
+		var box := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.38, 0.36, 0.38)
+		bm.material = mats["shoji_glow"]
+		box.mesh = bm
+		box.position.y = 1.32
+		l_root.add_child(box)
 
-	var roof := MeshInstance3D.new()
-	var rm := CylinderMesh.new()
-	rm.top_radius = 0.06
-	rm.bottom_radius = 0.44
-	rm.height = 0.26
-	rm.radial_segments = 6
-	rm.material = mats["roof_slate"]
-	roof.mesh = rm
-	roof.position.y = 1.63
-	l_root.add_child(roof)
+		var roof := MeshInstance3D.new()
+		var rm := CylinderMesh.new()
+		rm.top_radius = 0.06
+		rm.bottom_radius = 0.44
+		rm.height = 0.26
+		rm.radial_segments = 6
+		rm.material = mats["roof_slate"]
+		roof.mesh = rm
+		roof.position.y = 1.63
+		l_root.add_child(roof)
+		_bake_child_meshes(l_root, "ishi_doro", false, 85.0)
 
 	parent.add_child(l_root)
 
@@ -1700,6 +1800,7 @@ static func add_feudal_torii_arch(parent: Node3D, pos: Vector3, rot_y: float, ma
 static func _add_sakura_petal_particles(parent: Node3D) -> void:
 	var p := GPUParticles3D.new()
 	p.name = "SakuraPetalDrift"
+	p.add_to_group("perf_particle_emitter")
 	p.position = Vector3(0.0, 5.5, 0.0)
 	p.amount = 36
 	p.lifetime = 6.0
